@@ -1,0 +1,209 @@
+PATTERN JUNGLE - AUDIO SCRIPT (Grade 6, Chapter 1: Patterns in Mathematics)
+Voice: Tiko, one consistent natural Indian English voice, 140-160 words per minute, no music under speech (CT-1112, CT-1113).
+Save each recording as assets/audio/<FILE>.mp3, then add <FILE> (without .mp3) to AUDIO_FILES in assets/js/content.js.
+Lines with learner-specific numbers, feedback, hints and answers are deliberately not listed: the device voice reads generated prompts; feedback is never read.
+
+[home.mp3]
+The Sun Stone is lost in the jungle. Follow the trail.
+
+=== Ci: Base Camp (Class Introduction) ===
+
+[Ci-story.mp3]
+The Sun Stone is lost. Every path is locked by a pattern.
+
+[Ci-lanterns.mp3]
+Drag numbers into the empty stones.
+
+[Ci-signs.mp3]
+Finish the signs on the trail.
+
+[Ci-grow.mp3]
+The jumps are changing. Finish the path.
+
+[Ci-baskets.mp3]
+Sort the paths into the right basket.
+
+[Ci-end.mp3]
+Base Camp is complete.
+
+=== C1: Vine Bridge (Class 1) ===
+
+[C1-story.mp3]
+A rope bridge sways over the river. Repair it to cross.
+
+[C1-groups.mp3]
+Finish the path.
+
+[C1-rule-runs.mp3]
+Now say the rule you used.
+
+[C1-t-runs.mp3]
+How many 9s come in the next 20 places?
+
+[C1-t-runs-q1.mp3]
+How many times does 5 come?
+
+[C1-t-runs-q2.mp3]
+So how many times will 6 come?
+
+[C1-t-runs-q3.mp3]
+You paint the next places. Where do you start?
+
+[C1-y-symbols.mp3]
+Which piece is missing?
+
+[C1-frog.mp3]
+Make the frog hop. Where will it land next?
+
+[C1-spot.mp3]
+One stone is wrong. Drag the right number onto it.
+
+[C1-t-fix.mp3]
+Repair the bridge. One stone is wrong.
+
+[C1-t-fix-q1.mp3]
+Tap the spaces. What are the first jumps?
+
+[C1-t-fix-q2.mp3]
+Which jump should come next?
+
+[C1-y-swap.mp3]
+Swap one stone between the rows so both are right.
+
+[C1-end.mp3]
+Vine Bridge is complete.
+
+=== C2: Totem Temple (Class 2) ===
+
+[C2-story.mp3]
+The temple doors open only for true builders.
+
+[C2-t-tile.mp3]
+Fill the last stone tile.
+
+[C2-t-tile-q1.mp3]
+Look only at the top left. What happens?
+
+[C2-t-tile-q2.mp3]
+Do the other corners do that too?
+
+[C2-t-totem.mp3]
+Build the next totem.
+
+[C2-t-totem-q1.mp3]
+Which part goes up by the same amount?
+
+[C2-t-totem-q2.mp3]
+In the first totem, 3 and 4 make which square?
+
+[C2-y-totem.mp3]
+Your totem. Build it.
+
+[C2-garden.mp3]
+Grow the tile garden. Spot the number rule.
+
+[C2-t-stairs.mp3]
+Which stair is the first with more than 20 blocks?
+
+[C2-t-stairs-q1.mp3]
+How many blocks are in stair 3?
+
+[C2-t-stairs-q2.mp3]
+What does stair 4 add to stair 3?
+
+[C2-t-honey.mp3]
+A wall has 144 hexagons. How many diamonds?
+
+[C2-t-honey-q1.mp3]
+How many diamonds are in the wall with side 3?
+
+[C2-t-honey-q2.mp3]
+A wall of 144 has how many on each side?
+
+[C2-t-ladder.mp3]
+How many circles are in picture 91?
+
+[C2-t-ladder-q1.mp3]
+How many circles does each new picture add?
+
+[C2-t-ladder-q2.mp3]
+Picture 1 has 2 columns. Picture 91 has?
+
+[C2-y-ladder.mp3]
+Open the lock for your picture.
+
+[C2-y-pyramid.mp3]
+Build the tallest pyramid. Use 30 cubes or fewer.
+
+[C2-end.mp3]
+Totem Temple is complete.
+
+=== Cc: Stone Gate (Class Conclusion) ===
+
+[Cc-story.mp3]
+One gate stands before the peak. Use all you learnt.
+
+[Cc-four.mp3]
+Match each path to its secret.
+
+[Cc-ropes.mp3]
+Tie a rope between every two friends.
+
+[Cc-snow.mp3]
+Grow the snowflake. How many sides come next?
+
+[Cc-pop.mp3]
+Practice: one balloon from each bunch. Pop all you can.
+
+[Cc-y-balloons.mp3]
+Three bunches, three pops. Remove the most.
+
+[Cc-make.mp3]
+Make your own secret path.
+
+[Cc-self.mp3]
+How sure do you feel now?
+
+[Cc-end.mp3]
+Stone Gate is complete.
+
+=== ASMT: Treasure Peak (Interactive Assessment) ===
+
+[ASMT-story.mp3]
+Ten locks guard the Sun Stone. You submit only once.
+
+[ASMT-m1.mp3]
+How many of that number are in the next places?
+
+[ASMT-m2.mp3]
+Which piece is missing?
+
+[ASMT-m3.mp3]
+Repair the one wrong stone.
+
+[ASMT-m4.mp3]
+Swap one pair of stones.
+
+[ASMT-m5.mp3]
+Fill the last tile.
+
+[ASMT-m6.mp3]
+Build the next totem.
+
+[ASMT-m7.mp3]
+Which stair passes the number?
+
+[ASMT-m8.mp3]
+How many diamonds?
+
+[ASMT-m9.mp3]
+How many circles?
+
+[ASMT-m10.mp3]
+Build the tallest pyramid.
+
+[ASMT-submit.mp3]
+Check your locks, then submit.
+
+[ASMT-end.mp3]
+Treasure Peak is complete.
