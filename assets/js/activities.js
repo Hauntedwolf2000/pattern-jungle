@@ -404,29 +404,48 @@ A.make = (host, s, change) => {
   return {get: () => (slots.some(x => x.val == null) ? null : slots.map(x => x.val)), set: a => { a.forEach((v, i) => slots[i].put(v)); paint(); change(); }, reveal: () => {}};
 };
 
-/* ---------- simulations: play with it, tick the goals, then answer ---------- */
+/* ---------- simulations: the child works them while the voice explains (steps in guides.js) ---------- */
 const svg = (w, h, body, cls) => `<svg class="${cls}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${body}</svg>`;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const light = (on, text) => `<span class="light${on ? ' on' : ''}"><i>${on ? '✓' : '✗'}</i>${text}</span>`;
 
-/* big picture and controls on the left; goals and the question on the right. Goals stay ticked once reached. */
-function playground(host, s, change, goals) {
+/* redraw with motion: things that stay (same data-k) glide to their new place, new things drop in one after another */
+function morph(view, draw, from = 'translateY(-140px)') {
+  const k = +stage().dataset.k || 1, was = new Map();
+  view.querySelectorAll('[data-k]').forEach(n => { const r = n.getBoundingClientRect(); was.set(n.dataset.k, [r.left, r.top]); });
+  draw();
+  if (calm() || !view.animate) return;
+  let fresh = 0;
+  view.querySelectorAll('[data-k]').forEach(n => {
+    const old = was.get(n.dataset.k);
+    if (!old) { n.animate([{transform: from, opacity: 0}, {transform: 'none', opacity: 1, offset: .75}, {transform: 'scale(1.08)', offset: .88}, {transform: 'none', opacity: 1}], {duration: 460, delay: 80 * fresh++, easing: 'ease-in', fill: 'backwards'}); return; }
+    const r = n.getBoundingClientRect(), dx = (old[0] - r.left) / k, dy = (old[1] - r.top) / k;
+    if (Math.hypot(dx, dy) > 2) n.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], {duration: 700, easing: 'cubic-bezier(.4,0,.2,1)'});
+  });
+}
+
+/* the simulation on the left; on the right one thing to try at a time, then the rule and the question */
+function playground(host, s, change) {
   const wrap = el('div', 'play'), left = el('div', 'playleft'), side = el('div', 'playside');
-  const stage = el('div', 'playstage'), read = el('div', 'readout'), controls = el('div', 'controls');
-  const list = el('ul', 'goals', goals.map(t => `<li><i></i><span>${t}</span></li>`).join(''));
+  const view = el('div', 'playstage'), read = el('div', 'readout'), controls = el('div', 'controls');
+  const dots = el('div', 'ldots'), says = el('p', 'labsays'), todo = el('p', 'todo'), rule = el('p', 'labrule');
   const ans = slot(null, () => change(), 'answer');
   const line = el('div', 'sentence'); line.append(el('span', null, s.ask), ans);
-  const bottom = el('div', 'split wait'); bottom.append(line, tray(s.tray, v => ans.take(v))); bottom.inert = true;
-  left.append(stage, read, controls); side.append(list, bottom); wrap.append(left, side); host.append(wrap);
-  const done = goals.map(() => false);
-  const open = () => { bottom.inert = false; bottom.classList.remove('wait'); };
-  const tick = i => {
-    if (done[i]) return;
-    done[i] = true; list.children[i].classList.add('on'); list.children[i].firstChild.textContent = '✓';
-    if (done.every(Boolean)) open();
+  const bottom = el('div', 'split'); bottom.append(line, tray(s.tray, v => ans.take(v))); bottom.hidden = true; rule.hidden = true;
+  left.append(view, read, controls); side.append(dots, says, todo, rule, bottom); wrap.append(left, side); host.append(wrap);
+  const lab = {left, now: {}, on: null, atEnd: null,
+    step(g, i, n, written) { /* written: no voice to hear, so the sentence is shown */
+      dots.innerHTML = range(0, n - 1).map(x => `<i class="${x < i ? 'on' : x === i ? 'on now' : ''}"></i>`).join('');
+      says.textContent = g.say; says.hidden = !written;
+      todo.className = 'todo wait'; todo.textContent = g.do || ''; todo.hidden = !g.do;
+    },
+    open() { todo.classList.remove('wait'); },
+    good() { todo.className = 'todo good'; },
+    finish(text) { todo.hidden = true; if (text) { rule.textContent = text; rule.hidden = false; } bottom.hidden = false; if (lab.atEnd) lab.atEnd(); }
   };
-  return {stage, read, controls, tick,
-    api: {get: () => ans.val, set: a => { goals.forEach((_, i) => tick(i)); ans.put(a); change(); }, reveal: () => read.classList.add('glow')}};
+  return {stage: view, read, controls, lab,
+    state(st) { lab.now = st; if (lab.on) lab.on(st); },
+    api: {lab, get: () => ans.val, set: a => { lab.finish(); ans.put(a); change(); }, reveal: () => read.classList.add('glow')}};
 }
 /* a slider with big minus and plus buttons */
 function dial(label, min, max, value, on) {
@@ -440,167 +459,169 @@ function dial(label, min, max, value, on) {
   box.append(name, less, r, more); box.put = put;
   return box;
 }
+/* light a row of things one after another, as if counting them aloud */
+const countUp = nodes => { if (!calm()) nodes.forEach((n, i) => n.animate([{transform: 'none', filter: 'none'}, {transform: 'scale(1.35)', filter: 'brightness(1.25)'}, {transform: 'none', filter: 'none'}], {duration: 360, delay: i * 240})); };
 
-/* change the first jump and how much the jump grows; the path redraws at once */
+/* change the first jump and how much the jump grows; the frog hops along the new path at once */
 A.frog = (host, s, change) => {
-  const lab = playground(host, s, change, ['Make all 4 jumps the same size', 'Make the frog land on 17', 'Make the frog land on 25']);
-  const X = v => 40 + v * 33;
-  let first = 3, grow = 1;
-  lab.stage.innerHTML = svg(1140, 320, `<line class="axis" x1="20" y1="260" x2="1120" y2="260"/>${range(0, 32).map(v => `<circle cx="${X(v)}" cy="260" r="4"/>${v % 2 ? '' : `<text x="${X(v)}" y="296">${v}</text>`}`).join('')}<g class="trails"></g>`, 'numline');
+  const lab = playground(host, s, change), X = v => 40 + v * 33;
+  let first = 2, grow = 0, broken = false, hops = 0, run = null;
+  lab.stage.innerHTML = svg(1140, 330, `<line class="axis" x1="20" y1="280" x2="1120" y2="280"/>${range(0, 32).map(v => `<circle cx="${X(v)}" cy="280" r="4"/>${v % 2 ? '' : `<text x="${X(v)}" y="316">${v}</text>`}`).join('')}<g class="trails"></g>`, 'numline');
   const frog = el('div', 'frog', '<img src="assets/img/p-frog.webp" alt="">');
   lab.stage.append(frog);
-  const path = () => range(1, 4).reduce((a, i) => a.concat(a[i - 1] + first + grow * (i - 1)), [1]);
-  const sit = v => { frog.style.left = X(v) + 'px'; };
-  let run = null;
+  const path = () => { const p = range(1, 4).reduce((a, i) => a.concat(a[i - 1] + first + grow * (i - 1)), [1]); if (broken) p[2] += 2; return p; };
+  const high = jump => 30 + jump * 9;
   const draw = () => {
+    const p = path(), odd = i => broken && (i === 1 || i === 2);
     if (run) run.cancel();
-    const p = path();
-    lab.stage.querySelector('.trails').innerHTML = range(0, 3).map(i => {
-      const a = X(p[i]), b = X(p[i + 1]), jump = p[i + 1] - p[i], high = 30 + jump * 9;
-      return `<path d="M${a} 256Q${(a + b) / 2} ${256 - high * 2} ${b} 256"/><text class="jump" x="${(a + b) / 2}" y="${246 - high}">+${jump}</text>`;
-    }).join('') + `<circle class="end" cx="${X(p[4])}" cy="260" r="11"/>`;
-    sit(p[4]);
-    lab.read.innerHTML = p.map(v => `<b>${v}</b>`).join('<em>→</em>') + light(grow === 0, 'Same jump every time');
-  };
-  const moved = () => { draw(); const end = path()[4]; if (grow === 0) lab.tick(0); if (end === 17) lab.tick(1); if (end === 25) lab.tick(2); };
-  const hop = btn('tool labgo', 'Watch it hop', () => {
-    const p = path();
+    const trails = lab.stage.querySelector('.trails');
+    trails.innerHTML = range(0, 3).map(i => {
+      const a = X(p[i]), b = X(p[i + 1]), jump = p[i + 1] - p[i];
+      return `<g class="${odd(i) ? 'odd' : ''}"><path d="M${a} 276Q${(a + b) / 2} ${276 - high(jump) * 2} ${b} 276"/><text class="jump" x="${(a + b) / 2}" y="${266 - high(jump)}">+${jump}</text></g>`;
+    }).join('') + p.map((v, i) => `<circle class="end${broken && i === 2 ? ' bad' : ''}" cx="${X(v)}" cy="280" r="11"/>`).join('');
+    frog.style.left = X(p[4]) + 'px';
+    lab.read.innerHTML = p.map((v, i) => (i ? `<em class="hop${odd(i - 1) ? ' odd' : ''}">+${v - p[i - 1]}</em>` : '') + `<b>${v}</b>`).join('');
     if (!frog.animate || calm()) return;
-    if (run) run.cancel();
+    [...trails.querySelectorAll('g')].forEach((g, i) => g.animate([{opacity: 0}, {opacity: 1}], {duration: 200, delay: 450 * i + 250, fill: 'backwards'}));
     const frames = [];
-    range(0, 3).forEach(i => range(0, 8).forEach(k => frames.push({left: X(p[i]) + (X(p[i + 1]) - X(p[i])) * k / 8 + 'px', transform: `translate(-50%,${-Math.sin(Math.PI * k / 8) * (30 + (p[i + 1] - p[i]) * 9)}px)`, offset: (i + k / 8) / 4})));
-    run = frog.animate(frames, {duration: 2800, easing: 'linear'});
-  });
-  lab.controls.append(dial('First jump', 1, 3, first, v => { first = v; moved(); }), dial('Jump grows by', 0, 3, grow, v => { grow = v; moved(); }), hop);
-  draw();
+    range(0, 3).forEach(i => range(0, 8).forEach(k => frames.push({left: X(p[i]) + (X(p[i + 1]) - X(p[i])) * k / 8 + 'px', transform: `translate(-50%,${-Math.sin(Math.PI * k / 8) * high(p[i + 1] - p[i])}px)`, offset: (i + k / 8) / 4})));
+    run = frog.animate(frames, {duration: 1800, easing: 'linear'});
+  };
+  const tell = () => { draw(); spoil.textContent = broken ? 'Put it back' : 'Move one stone'; lab.state({first, grow, broken, hops}); };
+  const spoil = btn('tool spoil', 'Move one stone', () => { broken = !broken; tell(); });
+  lab.controls.append(dial('First jump', 1, 3, first, v => { first = v; tell(); }), dial('Jump grows by', 0, 3, grow, v => { grow = v; tell(); }), btn('tool labgo', 'Watch it hop', () => { hops++; tell(); }), spoil);
+  draw(); if (run) run.cancel();
+  frog.style.left = X(1) + 'px';
   return lab.api;
 };
 
 /* make the honeycomb wall bigger and light the diamonds hiding between the hexagons */
 A.honeylab = (host, s, change) => {
-  const lab = playground(host, s, change, ['Build a wall with 16 hexagons', 'Find a wall with 25 diamonds', 'Light every diamond in one wall']);
-  const view = el('div', 'combview');
+  const lab = playground(host, s, change), view = el('div', 'combview');
   let side = 2, lit = 0, down = false;
   const readout = () => {
-    const d = (side - 1) ** 2;
-    lab.read.innerHTML = `Side <b>${side}</b><em>·</em><b>${side} × ${side} = ${side * side}</b> hexagons<em>·</em><b>${lit}</b> of <b>${d}</b> diamonds lit` + (lit === d ? `<em>=</em><b>${side - 1} × ${side - 1}</b>` : '');
-    if (side === 4) lab.tick(0);
-    if (side === 6) lab.tick(1);
-    if (lit === d) lab.tick(2);
+    const d = (side - 1) ** 2, all = lit === d;
+    lab.read.innerHTML = `<b>${side} × ${side} = ${side * side}</b> hexagons<em>·</em>` + (all ? `<b>${side - 1} × ${side - 1} = ${d}</b> diamonds` : `<b>${lit}</b> diamonds lit`);
+    lab.state({side, lit, all});
   };
-  const draw = n => { side = n; lit = 0; view.innerHTML = hexSVG(n, 30); readout(); };
+  const draw = n => {
+    side = n; lit = 0; view.innerHTML = hexSVG(n, n > 4 ? 30 : 40); readout();
+    if (!calm()) view.querySelectorAll('polygon:not(.dia)').forEach((p, i) => p.animate([{opacity: 0}, {opacity: 1}], {duration: 200, delay: i * 25, fill: 'backwards'}));
+  };
   const glow = t => { if (!t || !t.classList || !t.classList.contains('dia') || t.classList.contains('lit')) return; t.classList.add('lit'); t.setAttribute('fill', '#f6a800'); lit++; readout(); };
   view.addEventListener('pointerdown', e => { down = true; glow(e.target); addEventListener('pointerup', () => { down = false; }, {once: true}); });
   view.addEventListener('pointermove', e => { if (down) glow(document.elementFromPoint(e.clientX, e.clientY)); });
+  view.addEventListener('click', e => glow(e.target));
   lab.stage.append(view);
-  lab.controls.append(dial('Wall side', 2, 6, side, draw), btn('tool', 'Light them all', () => view.querySelectorAll('.dia').forEach(glow)));
+  lab.controls.append(dial('Wall side', 2, 6, side, draw), btn('tool', 'Light them all', () => view.querySelectorAll('.dia').forEach((d, i) => setTimeout(() => glow(d), i * 90))));
   draw(side);
   return lab.api;
 };
 
-/* move through the circle pictures and watch which column is new */
+/* move through the berry pictures: the golden column slides in */
 A.circles = (host, s, change) => {
-  const lab = playground(host, s, change, ['Go to picture 5', 'Find the picture with 16 circles', 'Go back to picture 1']);
-  const view = el('div', 'ladderview');
-  let far = false;
+  const lab = playground(host, s, change), view = el('div', 'ladderview');
+  let was = 0;
   const draw = n => {
-    view.innerHTML = ladderSVG(n, 2, 100);
+    view.innerHTML = ladderSVG(n, 2, 104);
     berries(view, n + 1);
-    lab.read.innerHTML = `Picture <b>${n}</b><em>·</em><b>${n + 1}</b> columns<em>×</em><b>2</b> rows<em>=</em><b>${2 * (n + 1)}</b> circles`;
-    if (n === 5) lab.tick(0);
-    if (2 * (n + 1) === 16) lab.tick(1);
-    if (n > 1) far = true; else if (far) lab.tick(2);
+    if (!calm() && was) [...view.querySelectorAll('image')].filter((_, i) => i % (n + 1) >= Math.min(was + 1, n)).forEach((g, i) => g.animate([{transform: 'translateX(260px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 520, delay: i * 40, easing: 'ease-out', fill: 'backwards'}));
+    was = n;
+    lab.read.innerHTML = `Picture <b>${n}</b><em>→</em><b>${n + 1}</b> columns<em>×</em><b>2</b> rows<em>=</em><b>${2 * (n + 1)}</b> berries`;
+    lab.state({n});
   };
-  lab.stage.append(view); lab.controls.append(dial('Picture', 1, 8, 2, draw));
-  draw(2);
+  lab.stage.append(view); lab.controls.append(dial('Picture', 1, 8, 1, draw));
+  draw(1);
   return lab.api;
 };
 
-/* keep adding groups: each number comes one time more than the one before */
+/* keep beating the drum: each number comes one time more than the one before */
 A.repeats = (host, s, change) => {
-  const lab = playground(host, s, change, ['Start the pattern at 3', 'Add groups until you have 4', 'Tap the biggest group to count it']);
-  const beads = el('div', 'beads');
-  let first = 1, groups = 1, counted = 0;
+  const lab = playground(host, s, change), beads = el('div', 'beads');
+  let first = 2, groups = 1, counted = 0;
   const draw = () => {
-    beads.innerHTML = '';
-    range(1, groups).forEach(g => {
-      const n = first + g - 1, box = btn('beadgroup c' + (g % 3), range(1, g).map(() => `<i>${n}</i>`).join(''), () => { counted = g; if (g === groups && groups > 1) lab.tick(2); draw(); });
-      box.setAttribute('aria-label', `group of ${n}`);
-      beads.append(box);
-    });
-    lab.read.innerHTML = range(1, groups).map(g => `<b>${first + g - 1}</b> comes <b>${g}×</b>`).join('<em>·</em>') + (counted && counted <= groups ? light(true, `Counted ${counted}`) : '');
-    if (first === 3) lab.tick(0);
-    if (groups >= 4) lab.tick(1);
+    morph(beads, () => {
+      beads.innerHTML = '';
+      range(1, groups).forEach(g => {
+        const n = first + g - 1, box = btn('beadgroup c' + (g % 3), range(1, g).map(i => `<i data-k="${g}-${i}">${n}</i>`).join(''), () => { counted = g; draw(); countUp([...beads.children[g - 1].children]); });
+        box.setAttribute('aria-label', `group of ${n}`);
+        beads.append(box);
+      });
+    }, 'translateY(-160px) scale(1.3)');
+    lab.read.innerHTML = range(1, groups).map(g => `<b>${first + g - 1}</b> comes <b class="${counted === g ? 'lit-now' : ''}">${g}×</b>`).join('<em>·</em>');
+    lab.state({first, groups, counted});
   };
   lab.stage.append(beads);
-  lab.controls.append(dial('Start number', 1, 4, first, v => { first = v; counted = 0; draw(); }),
-    btn('tool labgo', 'Add a group', () => { if (groups < 5) { groups++; counted = 0; draw(); } }),
+  lab.controls.append(btn('tool labgo', 'Beat the next number', () => { if (groups < 5) { groups++; counted = 0; draw(); } }),
+    dial('Start number', 1, 4, first, v => { first = v; counted = 0; draw(); }),
     btn('tool', 'Start over', () => { groups = 1; counted = 0; draw(); }));
   draw();
   return lab.api;
 };
 
-/* two kinds of card take turns; split them to see that each kind has its own rule */
+/* two kinds of card take turns; the cards slide apart into their own rows */
 A.turns = (host, s, change) => {
-  const lab = playground(host, s, change, ['Show 6 cards', 'Split the two kinds into two rows', 'Mix them back together']);
-  const d = {start: 2, step: 3, a: '*', b: '&'}, view = el('div', 'turnview');
-  let n = 3, split = false;
-  const card = i => `<span class="turncard k${i % 2}">${E.symbols.term(d, i)}</span>`;
+  const lab = playground(host, s, change), d = {start: 2, step: 3, a: '*', b: '&'}, view = el('div', 'turnview');
+  let n = 4, split = false;
+  const card = i => `<span class="turncard k${i % 2}" data-k="${i}">${E.symbols.term(d, i)}</span>`;
   const draw = () => {
     const all = range(0, n - 1);
-    view.innerHTML = split ? [0, 1].map(k => `<div>${all.filter(i => i % 2 === k).map(card).join('')}</div>`).join('') : `<div>${all.map(card).join('')}</div>`;
+    morph(view, () => { view.innerHTML = split ? [0, 1].map(k => `<div>${all.filter(i => i % 2 === k).map(card).join('')}</div>`).join('') : `<div>${all.map(card).join('')}</div>`; });
     lab.read.innerHTML = split ? 'Each row has <b>its own</b> pattern' : 'Two kinds of card <b>take turns</b>';
+    flip.textContent = split ? 'Mix them' : 'Split the kinds';
+    lab.state({n, split});
   };
-  const flip = btn('tool labgo', 'Split the kinds', () => {
-    split = !split; flip.textContent = split ? 'Mix them' : 'Split the kinds';
-    if (split) lab.tick(1); else if (n >= 4) lab.tick(2);
-    draw();
-  });
+  const flip = btn('tool labgo', '', () => { split = !split; draw(); });
   lab.stage.append(view);
-  lab.controls.append(dial('Cards', 3, 6, n, v => { n = v; if (n === 6) lab.tick(0); draw(); }), flip);
+  lab.controls.append(flip, dial('Cards', 3, 6, n, v => { n = v; draw(); }));
   draw();
   return lab.api;
 };
 
-/* every corner of the tile follows its own rule */
+/* a strip of tiles (or totems): touch one spot and it lights up in every picture */
 A.spots = (host, s, change) => {
-  const lab = playground(host, s, change, ['Follow the top left corner', 'Follow the bottom right corner', 'Go to tile 4']);
-  const d = {base: [3, 5, 6, 9], step: [2, 3, 1, 4]}, view = el('div', 'spotview');
-  const NAME = ['Top left', 'Top right', 'Bottom left', 'Bottom right'];
-  let tile = 1, spot = null;
+  const lab = playground(host, s, change), d = {base: [3, 5, 6, 9], step: [2, 3, 1, 4]}, t = {top: 2, step: 2, bot: 3, gap: 1};
+  const view = el('div', 'strip'), TILE = ['Top left', 'Top right', 'Bottom left', 'Bottom right'], TOTEM = ['Top circle', 'Square', 'Bottom circle'];
+  let tile = 3, spot = null, totem = false;
+  const term = n => (totem ? E.totem.term(t, n) : E.tile.term(d, n));
   const draw = () => {
-    view.innerHTML = '';
-    const t = el('div', 'bigtile');
-    E.tile.term(d, tile - 1).forEach((v, i) => {
-      const b = btn('corner' + (spot === i ? ' on' : ''), String(v), () => { spot = i; if (i === 0) lab.tick(0); if (i === 3) lab.tick(1); draw(); });
-      b.setAttribute('aria-label', NAME[i] + ' ' + v);
-      t.append(b);
+    morph(view, () => {
+      view.className = 'strip' + (totem ? ' totems' : '') + (spot == null ? '' : ' following'); view.innerHTML = '';
+      range(0, tile - 1).forEach(n => {
+        const box = el('div', 'spotbox'); box.dataset.k = (totem ? 't' : 'q') + n;
+        term(n).forEach((v, i) => { const b = btn('corner' + (spot === i ? ' on' : ''), String(v), () => { spot = i; draw(); countUp([...view.querySelectorAll('.on')]); }); b.dataset.spot = i; b.setAttribute('aria-label', `${(totem ? TOTEM : TILE)[i]} ${v}`); box.append(b); });
+        view.append(box);
+      });
     });
-    view.append(t);
-    lab.read.innerHTML = spot == null ? 'Tap one corner to follow it' : `${NAME[spot]}:<em></em>` + range(0, tile - 1).map(k => `<b>${d.base[spot] + d.step[spot] * k}</b>`).join('<em>→</em>') + light(true, `adds ${d.step[spot]}`);
-    if (tile >= 4) lab.tick(2);
+    const list = spot == null ? [] : range(0, tile - 1).map(n => term(n));
+    lab.read.innerHTML = spot == null ? 'Touch one spot to follow it' : totem && spot === 1 ? list.slice(-3).map(x => `<b>${x[0]} + ${x[2]} = ${x[1]}</b>`).join('<em>·</em>')
+      : `${(totem ? TOTEM : TILE)[spot]}<em></em>` + list.map((x, i) => (i ? `<em class="hop">+${x[spot] - list[i - 1][spot]}</em>` : '') + `<b>${x[spot]}</b>`).join('');
+    swap.textContent = totem ? 'Show tiles' : 'Show totems';
+    lab.state({tile, spot, totem});
   };
+  const swap = btn('tool labgo', '', () => { totem = !totem; spot = null; draw(); });
   lab.stage.append(view);
-  lab.controls.append(dial('Tile number', 1, 5, tile, v => { tile = v; draw(); }));
+  lab.controls.append(dial('Tiles', 2, 5, tile, v => { tile = v; draw(); }), swap);
+  lab.lab.atEnd = () => { totem = false; spot = 0; draw(); };
   draw();
   return lab.api;
 };
 
-/* each new stair is one block taller than the last */
+/* each new stair is one block taller than the last; its blocks fall into place */
 A.stairlab = (host, s, change) => {
-  const lab = playground(host, s, change, ['Build 4 stairs', 'Pass 12 blocks', 'Tap the tallest stair to count it']);
-  const view = el('div', 'stairbuild');
-  let n = 2, counted = false;
+  const lab = playground(host, s, change), view = el('div', 'stairbuild');
+  let n = 1, counted = false;
   const draw = () => {
-    view.innerHTML = '';
-    range(1, n).forEach(h => {
-      const b = btn('column' + (h === n && counted ? ' on' : ''), '<i></i>'.repeat(h), () => { if (h === n) { counted = true; lab.tick(2); draw(); } });
-      b.setAttribute('aria-label', `stair ${h}, ${h} blocks`);
-      view.append(b);
+    morph(view, () => {
+      view.innerHTML = '';
+      range(1, n).forEach(h => {
+        const b = btn('column' + (h === n && counted ? ' on' : ''), range(1, h).map(i => `<i data-k="${h}-${h - i}"></i>`).join(''), () => { if (h === n) { counted = true; draw(); } countUp([...view.children[h - 1].children].reverse()); });
+        b.setAttribute('aria-label', `stair ${h}, ${h} blocks`);
+        view.append(b);
+      });
     });
-    lab.read.innerHTML = range(1, n).map(h => `<b>${h}</b>`).join('<em>+</em>') + `<em>=</em><b>${n * (n + 1) / 2}</b> blocks` + (counted ? light(true, `Newest stair adds ${n}`) : '');
-    if (n >= 4) lab.tick(0);
-    if (n * (n + 1) / 2 > 12) lab.tick(1);
+    lab.read.innerHTML = range(1, n).map(h => `<b class="${h === n ? 'lit-now' : ''}">${h}</b>`).join('<em>+</em>') + `<em>=</em><b>${n * (n + 1) / 2}</b> blocks`;
+    lab.state({n, counted});
   };
   lab.stage.append(view);
   lab.controls.append(dial('Stairs', 1, 8, n, v => { n = v; counted = false; draw(); }));
@@ -608,31 +629,28 @@ A.stairlab = (host, s, change) => {
   return lab.api;
 };
 
-/* every row underneath holds two more cubes */
+/* every row underneath holds two more cubes; the bar shows the 20 cubes we may use */
 A.rowlab = (host, s, change) => {
-  const lab = playground(host, s, change, ['Make 3 rows', 'Make the top row 2 cubes', 'Use more than 20 cubes']);
-  const view = el('div', 'rowbuild');
+  const lab = playground(host, s, change), view = el('div', 'rowbuild');
   let top = 1, rows = 1;
   const draw = () => {
     const sizes = range(0, rows - 1).map(i => top + 2 * i), used = sizes.reduce((a, b) => a + b, 0);
-    view.innerHTML = sizes.map((z, i) => `<div class="${i % 2 ? 'b' : 'a'}">${'<i></i>'.repeat(z)}</div>`).join('');
-    lab.read.innerHTML = sizes.map(z => `<b>${z}</b>`).join('<em>+</em>') + `<em>=</em><b>${used}</b> cubes` + light(rows > 1, 'Each row has 2 more');
-    if (rows >= 3) lab.tick(0);
-    if (top === 2) lab.tick(1);
-    if (used > 20) lab.tick(2);
+    morph(view, () => { view.innerHTML = sizes.map((z, r) => `<div class="${r % 2 ? 'b' : 'a'}">${range(1, z).map(i => `<i data-k="${r}-${i}"></i>`).join('')}</div>`).join(''); });
+    lab.read.innerHTML = sizes.map(z => `<b>${z}</b>`).join('<em>+</em>') + `<em>=</em><b>${used}</b> cubes` + gauge(used, 20);
+    lab.state({top, rows, used});
   };
   lab.stage.append(view);
-  lab.controls.append(dial('Top row', 1, 3, top, v => { top = v; draw(); }), dial('Rows', 1, 5, rows, v => { rows = v; draw(); }));
+  lab.controls.append(dial('Rows', 1, 5, rows, v => { rows = v; draw(); }), dial('Top row', 1, 3, top, v => { top = v; draw(); }));
   draw();
   return lab.api;
 };
 
 /* one pop also takes the same shape from the bunch next door */
 A.poplab = (host, s, change) => {
-  const lab = playground(host, s, change, ['Pop a shape in the middle bunch', 'Make one pop remove 3 shapes', 'Blow them all up again']);
-  const boxes = [['star', 'circle', 'diamond'], ['star', 'diamond', 'arrow'], ['star', 'rectangle', 'arrow']], view = el('div', 'sky');
-  let left = null, last = 0, popped = 0;
-  const reset = () => { left = boxes.map(b => new Set(b)); last = 0; draw(); };
+  const lab = playground(host, s, change), view = el('div', 'sky');
+  const boxes = [['star', 'circle', 'diamond'], ['star', 'diamond', 'arrow'], ['star', 'rectangle', 'arrow']];
+  let left = null, last = 0, bunchAt = null, shape = null, burst = [];
+  const full = () => left.every((b, i) => b.size === boxes[i].length);
   const draw = () => {
     view.innerHTML = '';
     boxes.forEach((box, i) => {
@@ -640,19 +658,23 @@ A.poplab = (host, s, change) => {
       box.forEach(x => {
         const gone = !left[i].has(x);
         const b = btn('balloon' + (gone ? ' popped' : ''), shapeSVG(x, 60), () => {
-          last = [i - 1, i, i + 1].filter(k => left[k] && left[k].delete(x)).length; popped += last;
-          if (i === 1) lab.tick(0); if (last === 3) lab.tick(1); draw();
+          burst = [i - 1, i, i + 1].filter(k => left[k] && left[k].delete(x)).map(k => [k, x]); last = burst.length; bunchAt = i; shape = x; draw();
         });
         b.style.backgroundImage = SKIN[i]; b.disabled = gone; b.setAttribute('aria-label', `${gone ? 'popped ' : 'pop '}${x} in bunch ${i + 1}`);
+        const hit = burst.some(q => q[0] === i && q[1] === x);
+        if (hit && !calm()) b.animate([{transform: 'none', opacity: 1, visibility: 'visible'}, {transform: 'scale(1.5)', opacity: 1, visibility: 'visible', offset: .4}, {transform: 'scale(1.9)', opacity: 0, visibility: 'visible'}], {duration: 460, delay: i === bunchAt ? 0 : 380, fill: 'backwards'});
         bunch.append(b);
       });
       bunch.append(el('b', null, `Bunch ${i + 1}`));
       view.append(bunch);
     });
-    lab.read.innerHTML = last ? `That one pop removed <b>${last}</b>` : 'Tap any balloon';
+    burst = [];
+    lab.read.innerHTML = last ? `That one pop removed <b>${last}</b>` : 'All balloons are up';
+    lab.state({last, bunch: bunchAt, shape, full: full()});
   };
+  const reset = () => { left = boxes.map(b => new Set(b)); last = 0; bunchAt = shape = null; draw(); if (!calm()) view.querySelectorAll('.balloon').forEach((b, i) => b.animate([{transform: 'scale(.2)'}, {transform: 'scale(1.1)'}, {transform: 'none'}], {duration: 380, delay: i * 40, fill: 'backwards'})); };
   lab.stage.append(view);
-  lab.controls.append(btn('tool labgo', 'Blow up again', () => { if (popped) lab.tick(2); reset(); }));
+  lab.controls.append(btn('tool labgo', 'Blow up again', reset));
   reset();
   return lab.api;
 };

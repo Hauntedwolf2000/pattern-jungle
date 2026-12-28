@@ -5,10 +5,11 @@
 const fs = require('fs'), path = require('path'), {spawnSync} = require('child_process');
 const root = path.join(__dirname, '..'), dir = path.join(root, 'assets/audio'), log = path.join(dir, '_voice.json');
 const VS = require(path.join(path.resolve(process.argv[2]), 'voicestudio.js')), who = process.argv[3];
-require('../assets/js/content.js'); require('../assets/js/engines.js'); require('../assets/js/lessons.js');
+require('../assets/js/content.js'); require('../assets/js/engines.js'); require('../assets/js/guides.js');
 
 const lines = [];
-for (const [cid, c] of Object.entries(globalThis.CONTENT.CLASSES)) for (const s of c.screens) if (s.t === 'teach') globalThis.LESSONS[s.concept].forEach((x, i) => lines.push({id: `${cid}-${s.id}-${i + 1}`, text: x.say}));
+for (const [cid, c] of Object.entries(globalThis.CONTENT.CLASSES)) for (const s of c.screens) if (s.t === 'act' && s.mode === 'learn' && s.concept) globalThis.GUIDES[s.concept].forEach((x, i) => lines.push({id: `${cid}-${s.id}-${i + 1}`, text: x.say}));
+Object.entries(globalThis.VO).forEach(([id, text]) => lines.push({id, text}));
 
 (async () => {
   const voice = (await VS.voices({})).find(v => v.name.toLowerCase() === who.toLowerCase());

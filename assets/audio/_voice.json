@@ -1,226 +1,501 @@
 {
- "C1-learn-repeats-1": {
-  "text": "Listen to the drum. The first number is 2. It comes one time.",
+ "C1-repeats-1": {
+  "text": "The drum beats 2, one time. Then the next number takes its turn.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-repeats-2": {
-  "text": "Next is 3. It comes two times.",
+ "C1-repeats-2": {
+  "text": "3 came two times. One more beat than before.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-repeats-3": {
-  "text": "Now 4. It comes three times.",
+ "C1-repeats-3": {
+  "text": "Look how the groups grow. Let us count the last one.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-repeats-4": {
-  "text": "See the rule? Each new number comes one more time than the last.",
+ "C1-repeats-4": {
+  "text": "5 came four times. What if we start from another number?",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-repeats-5": {
-  "text": "So 5 will come four times. You can know it before you hear it.",
+ "C1-repeats-5": {
+  "text": "The numbers changed, but the beats did not. Still one, two, three, four.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-turns-1": {
-  "text": "Butterfly cards arrive. A blue card has a sign between two numbers.",
+ "C1-turns-1": {
+  "text": "These cards look mixed up. Look at the colours. Blue, orange, blue, orange.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-turns-2": {
-  "text": "An orange card is different. One number sits between two signs.",
+ "C1-turns-2": {
+  "text": "Now each colour has its own row, and each row is easy to read.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-turns-3": {
-  "text": "Blue, orange, blue, orange. The two kinds take turns.",
+ "C1-turns-3": {
+  "text": "Did you see? Every new card went to its own colour, and followed that row.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-turns-4": {
-  "text": "Put each colour in its own row. Now each row is easy to read.",
+ "C1-turns-4": {
+  "text": "They take turns again. Split them in your mind, and you can find any card.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-turns-5": {
-  "text": "Blue numbers go 4, 6, then 10, 12, then 16, 18. The next blue card follows its own row.",
+ "C1-jumps-1": {
+  "text": "This frog starts on 1, and every jump is 2 long.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-jumps-1": {
-  "text": "The frog sits on 2. Watch each jump it makes.",
+ "C1-jumps-2": {
+  "text": "The same jump each time. Now let the jumps grow.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-jumps-2": {
-  "text": "It lands on 4. That jump is plus 2.",
+ "C1-jumps-3": {
+  "text": "Look at the arcs. 2, 3, 4, 5. Each jump is one longer than the last.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-jumps-3": {
-  "text": "Now 7. That jump is plus 3.",
+ "C1-jumps-4": {
+  "text": "Now the jumps are 2, 4, 6, 8. What if one landing place is wrong?",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-jumps-4": {
-  "text": "11, then 16. The jumps are plus 2, 3, 4, 5. Each jump grows by 1.",
+ "C1-jumps-5": {
+  "text": "One wrong stone, and the two jumps beside it turn red. That is how you find it.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-jumps-5": {
-  "text": "If one number is wrong, two jumps next to it look strange.",
+ "C1-jumps-6": {
+  "text": "The numbers may look hard, but the jumps always tell you the rule.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C1-learn-jumps-6": {
-  "text": "Change 12 to 11. The jumps are in order again.",
+ "C2-spots-1": {
+  "text": "Four numbers change at once. That looks hard, so watch only one corner.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-spots-1": {
-  "text": "Here are three tiles. Four numbers change at once. That looks hard.",
+ "C2-spots-2": {
+  "text": "3, 5, 7. This corner adds 2 every time.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-spots-2": {
-  "text": "Look only at the top left corner. 3, 5, 7. It adds 2.",
+ "C2-spots-3": {
+  "text": "This one adds 3. Every corner has its own rule.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-spots-3": {
-  "text": "Now only the top right corner. 5, 8, 11. It adds 3.",
+ "C2-spots-4": {
+  "text": "Every corner kept its own rule. A totem works in the same way.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-spots-4": {
-  "text": "Do the same for every corner, and the next tile is ready.",
+ "C2-spots-5": {
+  "text": "A circle on top, a circle below, and a square between them.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-spots-5": {
-  "text": "A totem works the same way. Follow the top circle, then the bottom one. The square is the two circles added.",
+ "C2-spots-6": {
+  "text": "The square is the two circles added together. One spot at a time makes it easy.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-steps-1": {
-  "text": "One stair, made of one block.",
+ "C2-steps-1": {
+  "text": "One stair, made of one block. Let us make it grow.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-steps-2": {
-  "text": "The second stair is 2 blocks tall. 1 and 2 make 3 blocks.",
+ "C2-steps-2": {
+  "text": "The new stair is 2 blocks tall. 1 and 2 make 3 blocks.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-steps-3": {
-  "text": "The third stair adds 3. Now there are 6 blocks.",
+ "C2-steps-3": {
+  "text": "1, 2, 3, 4. Every new stair is one block taller.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-steps-4": {
-  "text": "The fourth adds 4. Each new stair adds its own height.",
+ "C2-steps-4": {
+  "text": "It added 4 blocks, so now there are 10. We want more than 12.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-steps-5": {
-  "text": "Which stair first has more than 8 blocks? 6 is not enough. 10 is. So it is stair 4.",
+ "C2-steps-5": {
+  "text": "Stair 4 had only 10. Stair 5 has 15. So stair 5 is the first one past 12.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-honey-1": {
-  "text": "A honey wall with side 2 has 4 hexagons.",
+ "C2-honey-1": {
+  "text": "Four hexagons make this wall. Something is hiding between them.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-honey-2": {
-  "text": "Between them hides one diamond.",
+ "C2-honey-2": {
+  "text": "One diamond. Now let the wall grow.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-honey-3": {
-  "text": "Side 3 hides 4 diamonds. That is 2 times 2.",
+ "C2-honey-3": {
+  "text": "3 rows of 3, so 9 hexagons. How many diamonds are hiding now?",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-honey-4": {
-  "text": "Side 4 hides 9 diamonds. That is 3 times 3.",
+ "C2-honey-4": {
+  "text": "4 diamonds. That is 2 times 2, and 2 is one less than 3.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-honey-5": {
-  "text": "If you know only the hexagons, find the side first. 25 hexagons means side 5, so 4 times 4 diamonds.",
+ "C2-honey-5": {
+  "text": "Side 4 gives 3 times 3. That is 9 diamonds. Always use one less than the side.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-columns-1": {
+ "C2-columns-1": {
   "text": "Picture 1 has 2 columns, with 2 berries in each.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-columns-2": {
-  "text": "Picture 2 has one new column. Look for the golden berries.",
+ "C2-columns-2": {
+  "text": "One golden column came in. That adds 2 berries.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-columns-3": {
-  "text": "Picture 3 adds one more column. Every picture adds 2 berries.",
+ "C2-columns-3": {
+  "text": "Picture 5 has 6 columns. One more than its number.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-columns-4": {
-  "text": "The columns are always the picture number plus 1.",
+ "C2-columns-4": {
+  "text": "9 columns, 2 rows, 18 berries. You can know any picture without drawing it.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-columns-5": {
-  "text": "So picture 10 has 11 columns. 11 times 2 is 22. No need to draw them all.",
+ "C2-rows-1": {
+  "text": "The top row has 1 cube. The row below it always needs 2 more.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-rows-1": {
-  "text": "A pyramid starts at the top. Here the top row is 1 cube.",
+ "C2-rows-2": {
+  "text": "1 and 3 make 4 cubes. We may use 20.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-rows-2": {
-  "text": "The row below has 2 more. That is 3.",
+ "C2-rows-3": {
+  "text": "16 cubes so far. Is there room for one more row?",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-rows-3": {
-  "text": "Then 5. Now we used 9 cubes.",
+ "C2-rows-4": {
+  "text": "Too many. The next row needed 9, and the bar went past 20.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-rows-4": {
-  "text": "Say we have only 12 cubes. The next row needs 7, and that is too many.",
+ "C2-rows-5": {
+  "text": "So 4 rows is the tallest. What if the top row is bigger?",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-rows-5": {
-  "text": "So 3 levels is the tallest. A small top row leaves cubes for more levels.",
+ "C2-rows-6": {
+  "text": "Over the limit again. A bigger top uses the cubes faster, so start small.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-pop-1": {
-  "text": "Three bunches stand side by side. Shapes are on the balloons.",
+ "C2-pop-1": {
+  "text": "Three bunches in a line. Look for the same shape next door.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-pop-2": {
-  "text": "The star in bunch 1 pops. The star next door pops too. That is 2.",
+ "C2-pop-2": {
+  "text": "The star next door popped too. That is 2 with one pop.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-pop-3": {
-  "text": "Start again. The middle star has two neighbours, so 3 stars pop.",
+ "C2-pop-3": {
+  "text": "The middle bunch has a neighbour on each side.",
   "voice": "vs:842159ff",
   "accuracy": null
  },
- "C2-learn-pop-4": {
-  "text": "If an end star pops first, the middle star is lost. So plan which bunch goes first.",
+ "C2-pop-4": {
+  "text": "3 stars with one pop. If an end star had gone first, only 2 would go. So plan the order.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "home-Ci": {
+  "text": "Welcome, explorer. I am Tiko. Our journey starts at the tent.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "home-C1": {
+  "text": "The path to the river is open. Follow me to the rope bridge.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "home-C2": {
+  "text": "We crossed the river. The old temple is waiting for us.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "home-Cc": {
+  "text": "The temple is behind us now. Walk with me to the stone arch.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "home-ASMT": {
+  "text": "Only the mountain is left. Take everything you know, and climb.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "home-done": {
+  "text": "You reached the top. You can visit any place again.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-story": {
+  "text": "Long ago, a bright stone lit this whole jungle. To find it, we must learn to read patterns.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-idea-repeats": {
+  "text": "Listen to a drum, and you will hear the same beat again and again.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-idea-turns": {
+  "text": "Butterflies love to swap places. First one colour, then the other.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-idea-jumps": {
+  "text": "My friend the frog never jumps without a plan. Watch its feet.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-idea-spots": {
+  "text": "A stone tile looks busy. But one small corner is easy to watch.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-idea-steps": {
+  "text": "Step by step, a small stair becomes a tall one.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-idea-honey": {
+  "text": "Look between the honey cells. Something is shining there.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-idea-columns": {
+  "text": "Berries like to stand in neat lines. Another line joins each time.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-idea-rows": {
+  "text": "Every pyramid stands on a wide base. How high can yours go?",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Ci-idea-pop": {
+  "text": "Pop one balloon, and see who else goes with it.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C1-story": {
+  "text": "Hold on tight. Each plank follows a rule, and we need to know it before we step.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C1-y-Q01": {
+  "text": "Pick a stamp, then slide it across the empty boxes. The little badge counts for you.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C1-y-Q03": {
+  "text": "Think of the two colours. Which colour is missing here, and what comes next in its row?",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C1-y-Q02": {
+  "text": "The small numbers in between are the jumps. Two jumps side by side will look strange.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C1-y-Q08": {
+  "text": "One row should have equal jumps. In the other, the jumps should grow. Two stones are in the wrong homes.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C2-story": {
+  "text": "Look at these huge doors. The people here built everything from small, simple steps.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C2-y-Q05": {
+  "text": "One corner is glowing. Read it from left to right, and carry on.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C2-y-Q06": {
+  "text": "Start with the glowing circles. Once both circles are ready, the middle is easy.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C2-y-Q04": {
+  "text": "Choose the column that is one block taller each time. Keep an eye on the bar.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C2-y-Q07": {
+  "text": "First find how long one side of the wall is. Then look at the small walls for the diamond rule.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C2-y-Q09": {
+  "text": "See how the columns grow with the picture number. Do the same for the big picture.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C2-y-Q10": {
+  "text": "Begin with the smallest top you can. Watch the bar as you add each row.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "C2-y-Q11": {
+  "text": "The badge on each balloon tells how many will go. The biggest one first is not always the best.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Cc-story": {
+  "text": "Before we climb, let us rest here and remember our journey.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Cc-recap": {
+  "text": "Nine charms, nine ideas. Open each one, and I will tell you a small story.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "recap-repeats": {
+  "text": "Remember the drum? 2, then 3, 3, then 4, 4, 4.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "recap-turns": {
+  "text": "Remember the butterflies? We gave each colour its own row.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "recap-jumps": {
+  "text": "Remember the frog? When one stone moved, two jumps turned red.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "recap-spots": {
+  "text": "Remember the tiles? We watched a single corner and forgot the rest.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "recap-steps": {
+  "text": "Remember the stairs? 1, then 3, then 6, then 10 blocks.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "recap-honey": {
+  "text": "Remember the honey wall? Side 4 was hiding 9 diamonds.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "recap-columns": {
+  "text": "Remember the berries? Picture 8 had 9 columns.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "recap-rows": {
+  "text": "Remember the cubes? A small top gave us a taller pyramid.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "recap-pop": {
+  "text": "Remember the balloons? The middle star took 3 with one pop.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Cc-match": {
+  "text": "Look at each card. Ask yourself, what is changing here? Then drop it where it belongs.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "Cc-self": {
+  "text": "Be honest with yourself. There is no wrong choice here.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-story": {
+  "text": "This is the last climb. Take your time. You can go back to any lock before the end.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m1": {
+  "text": "This one has a drum beat inside it. Use the stamps to see it.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m2": {
+  "text": "Touch the dots between the stones to see how far each jump is.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m3": {
+  "text": "Two kinds of card are here. Which kind belongs in the gap?",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m4": {
+  "text": "Build it up, one column at a time, and watch the bar.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m5": {
+  "text": "Touch any corner to follow it through all the tiles.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m6": {
+  "text": "Touch one part of the totem to follow it. Leave the middle for last.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m7": {
+  "text": "144 hexagons make a big square wall. How long is one side?",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m8": {
+  "text": "Touch the dots in both rows. Which stones break the rhythm?",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m9": {
+  "text": "Picture 91 is too big to draw. Your rule can still reach it.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m10": {
+  "text": "You have 30 cubes. Plan the top row with care.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-m11": {
+  "text": "Look at the neighbours before every pop. You may start again as often as you like.",
+  "voice": "vs:842159ff",
+  "accuracy": null
+ },
+ "ASMT-submit": {
+  "text": "Look over your locks. Touch any one of them to visit it again.",
   "voice": "vs:842159ff",
   "accuracy": null
  }

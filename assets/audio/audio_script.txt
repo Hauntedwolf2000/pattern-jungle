@@ -1,143 +1,310 @@
 PATTERN JUNGLE - AUDIO SCRIPT (Grade 6, Chapter 1: Patterns in Mathematics)
 Voice: Tiko, one consistent natural Indian English voice, 140-160 words per minute, no music under speech (CT-1112, CT-1113).
 Save each recording as assets/audio/<FILE>.mp3, then add <FILE> (without .mp3) to AUDIO_FILES in assets/js/content.js.
-Only the concept lessons are voiced. Text shown on screen, feedback and hints are never spoken.
+The voice explains and guides. Text shown on screen, feedback and hints are never spoken.
 
 === C1: Vine Bridge (Number Patterns) ===
 
-[C1-learn-repeats-1.mp3]
-Listen to the drum. The first number is 2. It comes one time.
+[C1-repeats-1.mp3]
+The drum beats 2, one time. Then the next number takes its turn.
 
-[C1-learn-repeats-2.mp3]
-Next is 3. It comes two times.
+[C1-repeats-2.mp3]
+3 came two times. One more beat than before.
 
-[C1-learn-repeats-3.mp3]
-Now 4. It comes three times.
+[C1-repeats-3.mp3]
+Look how the groups grow. Let us count the last one.
 
-[C1-learn-repeats-4.mp3]
-See the rule? Each new number comes one more time than the last.
+[C1-repeats-4.mp3]
+5 came four times. What if we start from another number?
 
-[C1-learn-repeats-5.mp3]
-So 5 will come four times. You can know it before you hear it.
+[C1-repeats-5.mp3]
+The numbers changed, but the beats did not. Still one, two, three, four.
 
-[C1-learn-turns-1.mp3]
-Butterfly cards arrive. A blue card has a sign between two numbers.
+[C1-turns-1.mp3]
+These cards look mixed up. Look at the colours. Blue, orange, blue, orange.
 
-[C1-learn-turns-2.mp3]
-An orange card is different. One number sits between two signs.
+[C1-turns-2.mp3]
+Now each colour has its own row, and each row is easy to read.
 
-[C1-learn-turns-3.mp3]
-Blue, orange, blue, orange. The two kinds take turns.
+[C1-turns-3.mp3]
+Did you see? Every new card went to its own colour, and followed that row.
 
-[C1-learn-turns-4.mp3]
-Put each colour in its own row. Now each row is easy to read.
+[C1-turns-4.mp3]
+They take turns again. Split them in your mind, and you can find any card.
 
-[C1-learn-turns-5.mp3]
-Blue numbers go 4, 6, then 10, 12, then 16, 18. The next blue card follows its own row.
+[C1-jumps-1.mp3]
+This frog starts on 1, and every jump is 2 long.
 
-[C1-learn-jumps-1.mp3]
-The frog sits on 2. Watch each jump it makes.
+[C1-jumps-2.mp3]
+The same jump each time. Now let the jumps grow.
 
-[C1-learn-jumps-2.mp3]
-It lands on 4. That jump is plus 2.
+[C1-jumps-3.mp3]
+Look at the arcs. 2, 3, 4, 5. Each jump is one longer than the last.
 
-[C1-learn-jumps-3.mp3]
-Now 7. That jump is plus 3.
+[C1-jumps-4.mp3]
+Now the jumps are 2, 4, 6, 8. What if one landing place is wrong?
 
-[C1-learn-jumps-4.mp3]
-11, then 16. The jumps are plus 2, 3, 4, 5. Each jump grows by 1.
+[C1-jumps-5.mp3]
+One wrong stone, and the two jumps beside it turn red. That is how you find it.
 
-[C1-learn-jumps-5.mp3]
-If one number is wrong, two jumps next to it look strange.
-
-[C1-learn-jumps-6.mp3]
-Change 12 to 11. The jumps are in order again.
+[C1-jumps-6.mp3]
+The numbers may look hard, but the jumps always tell you the rule.
 
 === C2: Totem Temple (Picture Patterns) ===
 
-[C2-learn-spots-1.mp3]
-Here are three tiles. Four numbers change at once. That looks hard.
+[C2-spots-1.mp3]
+Four numbers change at once. That looks hard, so watch only one corner.
 
-[C2-learn-spots-2.mp3]
-Look only at the top left corner. 3, 5, 7. It adds 2.
+[C2-spots-2.mp3]
+3, 5, 7. This corner adds 2 every time.
 
-[C2-learn-spots-3.mp3]
-Now only the top right corner. 5, 8, 11. It adds 3.
+[C2-spots-3.mp3]
+This one adds 3. Every corner has its own rule.
 
-[C2-learn-spots-4.mp3]
-Do the same for every corner, and the next tile is ready.
+[C2-spots-4.mp3]
+Every corner kept its own rule. A totem works in the same way.
 
-[C2-learn-spots-5.mp3]
-A totem works the same way. Follow the top circle, then the bottom one. The square is the two circles added.
+[C2-spots-5.mp3]
+A circle on top, a circle below, and a square between them.
 
-[C2-learn-steps-1.mp3]
-One stair, made of one block.
+[C2-spots-6.mp3]
+The square is the two circles added together. One spot at a time makes it easy.
 
-[C2-learn-steps-2.mp3]
-The second stair is 2 blocks tall. 1 and 2 make 3 blocks.
+[C2-steps-1.mp3]
+One stair, made of one block. Let us make it grow.
 
-[C2-learn-steps-3.mp3]
-The third stair adds 3. Now there are 6 blocks.
+[C2-steps-2.mp3]
+The new stair is 2 blocks tall. 1 and 2 make 3 blocks.
 
-[C2-learn-steps-4.mp3]
-The fourth adds 4. Each new stair adds its own height.
+[C2-steps-3.mp3]
+1, 2, 3, 4. Every new stair is one block taller.
 
-[C2-learn-steps-5.mp3]
-Which stair first has more than 8 blocks? 6 is not enough. 10 is. So it is stair 4.
+[C2-steps-4.mp3]
+It added 4 blocks, so now there are 10. We want more than 12.
 
-[C2-learn-honey-1.mp3]
-A honey wall with side 2 has 4 hexagons.
+[C2-steps-5.mp3]
+Stair 4 had only 10. Stair 5 has 15. So stair 5 is the first one past 12.
 
-[C2-learn-honey-2.mp3]
-Between them hides one diamond.
+[C2-honey-1.mp3]
+Four hexagons make this wall. Something is hiding between them.
 
-[C2-learn-honey-3.mp3]
-Side 3 hides 4 diamonds. That is 2 times 2.
+[C2-honey-2.mp3]
+One diamond. Now let the wall grow.
 
-[C2-learn-honey-4.mp3]
-Side 4 hides 9 diamonds. That is 3 times 3.
+[C2-honey-3.mp3]
+3 rows of 3, so 9 hexagons. How many diamonds are hiding now?
 
-[C2-learn-honey-5.mp3]
-If you know only the hexagons, find the side first. 25 hexagons means side 5, so 4 times 4 diamonds.
+[C2-honey-4.mp3]
+4 diamonds. That is 2 times 2, and 2 is one less than 3.
 
-[C2-learn-columns-1.mp3]
+[C2-honey-5.mp3]
+Side 4 gives 3 times 3. That is 9 diamonds. Always use one less than the side.
+
+[C2-columns-1.mp3]
 Picture 1 has 2 columns, with 2 berries in each.
 
-[C2-learn-columns-2.mp3]
-Picture 2 has one new column. Look for the golden berries.
+[C2-columns-2.mp3]
+One golden column came in. That adds 2 berries.
 
-[C2-learn-columns-3.mp3]
-Picture 3 adds one more column. Every picture adds 2 berries.
+[C2-columns-3.mp3]
+Picture 5 has 6 columns. One more than its number.
 
-[C2-learn-columns-4.mp3]
-The columns are always the picture number plus 1.
+[C2-columns-4.mp3]
+9 columns, 2 rows, 18 berries. You can know any picture without drawing it.
 
-[C2-learn-columns-5.mp3]
-So picture 10 has 11 columns. 11 times 2 is 22. No need to draw them all.
+[C2-rows-1.mp3]
+The top row has 1 cube. The row below it always needs 2 more.
 
-[C2-learn-rows-1.mp3]
-A pyramid starts at the top. Here the top row is 1 cube.
+[C2-rows-2.mp3]
+1 and 3 make 4 cubes. We may use 20.
 
-[C2-learn-rows-2.mp3]
-The row below has 2 more. That is 3.
+[C2-rows-3.mp3]
+16 cubes so far. Is there room for one more row?
 
-[C2-learn-rows-3.mp3]
-Then 5. Now we used 9 cubes.
+[C2-rows-4.mp3]
+Too many. The next row needed 9, and the bar went past 20.
 
-[C2-learn-rows-4.mp3]
-Say we have only 12 cubes. The next row needs 7, and that is too many.
+[C2-rows-5.mp3]
+So 4 rows is the tallest. What if the top row is bigger?
 
-[C2-learn-rows-5.mp3]
-So 3 levels is the tallest. A small top row leaves cubes for more levels.
+[C2-rows-6.mp3]
+Over the limit again. A bigger top uses the cubes faster, so start small.
 
-[C2-learn-pop-1.mp3]
-Three bunches stand side by side. Shapes are on the balloons.
+[C2-pop-1.mp3]
+Three bunches in a line. Look for the same shape next door.
 
-[C2-learn-pop-2.mp3]
-The star in bunch 1 pops. The star next door pops too. That is 2.
+[C2-pop-2.mp3]
+The star next door popped too. That is 2 with one pop.
 
-[C2-learn-pop-3.mp3]
-Start again. The middle star has two neighbours, so 3 stars pop.
+[C2-pop-3.mp3]
+The middle bunch has a neighbour on each side.
 
-[C2-learn-pop-4.mp3]
-If an end star pops first, the middle star is lost. So plan which bunch goes first.
+[C2-pop-4.mp3]
+3 stars with one pop. If an end star had gone first, only 2 would go. So plan the order.
+
+=== Guidance on the other screens ===
+
+[home-Ci.mp3]
+Welcome, explorer. I am Tiko. Our journey starts at the tent.
+
+[home-C1.mp3]
+The path to the river is open. Follow me to the rope bridge.
+
+[home-C2.mp3]
+We crossed the river. The old temple is waiting for us.
+
+[home-Cc.mp3]
+The temple is behind us now. Walk with me to the stone arch.
+
+[home-ASMT.mp3]
+Only the mountain is left. Take everything you know, and climb.
+
+[home-done.mp3]
+You reached the top. You can visit any place again.
+
+[Ci-story.mp3]
+Long ago, a bright stone lit this whole jungle. To find it, we must learn to read patterns.
+
+[Ci-idea-repeats.mp3]
+Listen to a drum, and you will hear the same beat again and again.
+
+[Ci-idea-turns.mp3]
+Butterflies love to swap places. First one colour, then the other.
+
+[Ci-idea-jumps.mp3]
+My friend the frog never jumps without a plan. Watch its feet.
+
+[Ci-idea-spots.mp3]
+A stone tile looks busy. But one small corner is easy to watch.
+
+[Ci-idea-steps.mp3]
+Step by step, a small stair becomes a tall one.
+
+[Ci-idea-honey.mp3]
+Look between the honey cells. Something is shining there.
+
+[Ci-idea-columns.mp3]
+Berries like to stand in neat lines. Another line joins each time.
+
+[Ci-idea-rows.mp3]
+Every pyramid stands on a wide base. How high can yours go?
+
+[Ci-idea-pop.mp3]
+Pop one balloon, and see who else goes with it.
+
+[C1-story.mp3]
+Hold on tight. Each plank follows a rule, and we need to know it before we step.
+
+[C1-y-Q01.mp3]
+Pick a stamp, then slide it across the empty boxes. The little badge counts for you.
+
+[C1-y-Q03.mp3]
+Think of the two colours. Which colour is missing here, and what comes next in its row?
+
+[C1-y-Q02.mp3]
+The small numbers in between are the jumps. Two jumps side by side will look strange.
+
+[C1-y-Q08.mp3]
+One row should have equal jumps. In the other, the jumps should grow. Two stones are in the wrong homes.
+
+[C2-story.mp3]
+Look at these huge doors. The people here built everything from small, simple steps.
+
+[C2-y-Q05.mp3]
+One corner is glowing. Read it from left to right, and carry on.
+
+[C2-y-Q06.mp3]
+Start with the glowing circles. Once both circles are ready, the middle is easy.
+
+[C2-y-Q04.mp3]
+Choose the column that is one block taller each time. Keep an eye on the bar.
+
+[C2-y-Q07.mp3]
+First find how long one side of the wall is. Then look at the small walls for the diamond rule.
+
+[C2-y-Q09.mp3]
+See how the columns grow with the picture number. Do the same for the big picture.
+
+[C2-y-Q10.mp3]
+Begin with the smallest top you can. Watch the bar as you add each row.
+
+[C2-y-Q11.mp3]
+The badge on each balloon tells how many will go. The biggest one first is not always the best.
+
+[Cc-story.mp3]
+Before we climb, let us rest here and remember our journey.
+
+[Cc-recap.mp3]
+Nine charms, nine ideas. Open each one, and I will tell you a small story.
+
+[recap-repeats.mp3]
+Remember the drum? 2, then 3, 3, then 4, 4, 4.
+
+[recap-turns.mp3]
+Remember the butterflies? We gave each colour its own row.
+
+[recap-jumps.mp3]
+Remember the frog? When one stone moved, two jumps turned red.
+
+[recap-spots.mp3]
+Remember the tiles? We watched a single corner and forgot the rest.
+
+[recap-steps.mp3]
+Remember the stairs? 1, then 3, then 6, then 10 blocks.
+
+[recap-honey.mp3]
+Remember the honey wall? Side 4 was hiding 9 diamonds.
+
+[recap-columns.mp3]
+Remember the berries? Picture 8 had 9 columns.
+
+[recap-rows.mp3]
+Remember the cubes? A small top gave us a taller pyramid.
+
+[recap-pop.mp3]
+Remember the balloons? The middle star took 3 with one pop.
+
+[Cc-match.mp3]
+Look at each card. Ask yourself, what is changing here? Then drop it where it belongs.
+
+[Cc-self.mp3]
+Be honest with yourself. There is no wrong choice here.
+
+[ASMT-story.mp3]
+This is the last climb. Take your time. You can go back to any lock before the end.
+
+[ASMT-m1.mp3]
+This one has a drum beat inside it. Use the stamps to see it.
+
+[ASMT-m2.mp3]
+Touch the dots between the stones to see how far each jump is.
+
+[ASMT-m3.mp3]
+Two kinds of card are here. Which kind belongs in the gap?
+
+[ASMT-m4.mp3]
+Build it up, one column at a time, and watch the bar.
+
+[ASMT-m5.mp3]
+Touch any corner to follow it through all the tiles.
+
+[ASMT-m6.mp3]
+Touch one part of the totem to follow it. Leave the middle for last.
+
+[ASMT-m7.mp3]
+144 hexagons make a big square wall. How long is one side?
+
+[ASMT-m8.mp3]
+Touch the dots in both rows. Which stones break the rhythm?
+
+[ASMT-m9.mp3]
+Picture 91 is too big to draw. Your rule can still reach it.
+
+[ASMT-m10.mp3]
+You have 30 cubes. Plan the top row with care.
+
+[ASMT-m11.mp3]
+Look at the neighbours before every pop. You may start again as often as you like.
+
+[ASMT-submit.mp3]
+Look over your locks. Touch any one of them to visit it again.

@@ -44,8 +44,7 @@ const story = say => ({t: 'story', id: 'story', title: 'Story', say});
 const tour = (id, mode, say) => ({t: 'tour', id, mode, title: 'Recap', say});
 /* the introduction shows one idea per slide */
 const slides = () => Object.keys(CONCEPTS).map((idea, i) => ({t: 'slide', id: 'idea-' + idea, idea, title: `Idea ${i + 1} of 9`, say: CONCEPTS[idea].name}));
-const lesson = id => ({t: 'teach', concept: id, id: 'learn-' + id, title: 'Learn', say: CONCEPTS[id].name});
-const concept = (id, say, kind, spec, nudge) => ({t: 'act', mode: 'learn', concept: id, id, title: 'Try it', say, kind, spec, nudge});
+const concept = (id, say, kind, spec, nudge) => ({t: 'act', mode: 'learn', concept: id, id, title: 'Learn', say, kind, spec, nudge});
 const you = (id, say, qid, nudge) => ({t: 'act', mode: 'you', concept: id, id: 'y-' + qid, title: 'Solve', say, qid, nudge, variant: true});
 
 const CLASSES = {
@@ -54,40 +53,31 @@ const CLASSES = {
     ...slides()
   ]},
 
-  C1: {name: 'Vine Bridge', sub: 'Number Patterns', minutes: '12-15', screens: [
+  C1: {name: 'Vine Bridge', sub: 'Number Patterns', minutes: '9-12', screens: [
     story('A rope bridge sways over the river. Learn a pattern, then use it to cross.'),
-    lesson('repeats'),
-    concept('repeats', 'Build the drum beat. Watch how often each number comes.', 'repeats', {ask: 'Start at 2. How many times does 6 come?', answer: 5, tray: [4, 5, 6, 7]}, 'The first number comes once. The next comes twice.'),
+    concept('repeats', 'Counting repeats', 'repeats', {ask: 'Start at 2. How many times does 6 come?', answer: 5, tray: [4, 5, 6, 7]}, 'The first number comes once. The next comes twice.'),
     you('repeats', 'Now solve the drum puzzle.', 'Q01', 'Stamp each number one more time than the one before.'),
-    lesson('turns'),
-    concept('turns', 'Two kinds of butterfly card take turns. Split them and see.', 'turns', {ask: 'Card number 7 will be', answer: '29*32', tray: ['29*32', '&29&', '27*30', '&32&']}, 'Card 7 is the same kind as card 1.'),
+    concept('turns', 'Taking turns', 'turns', {ask: 'Card number 7 will be', answer: '29*32', tray: ['29*32', '&29&', '27*30', '&32&']}, 'Card 7 is the same kind as card 1.'),
     you('turns', 'A card is missing. Which one is it?', 'Q03', 'Look at every second card.'),
-    lesson('jumps'),
-    concept('jumps', 'Change the frog jumps and watch where it lands.', 'frog', {ask: 'After 1, 2, 5, 10, 17 comes', answer: 26, tray: [22, 24, 26, 27]}, 'Each jump is 2 longer than the one before.'),
+    concept('jumps', 'Jumps', 'frog', {ask: 'After 1, 2, 5, 10, 17 comes', answer: 26, tray: [22, 24, 26, 27]}, 'Each jump is 2 longer than the one before.'),
     you('jumps', 'One plank of the bridge is wrong. Repair it.', 'Q02', 'Tap the spaces to see each jump.'),
     you('jumps', 'Swap one stone between the rows so both are right.', 'Q08', 'Tap the spaces in each row. Which jumps look odd?')
   ]},
 
-  C2: {name: 'Totem Temple', sub: 'Picture Patterns', minutes: '22-28', screens: [
+  C2: {name: 'Totem Temple', sub: 'Picture Patterns', minutes: '16-20', screens: [
     story('The temple doors open only for true builders.'),
-    lesson('spots'),
-    concept('spots', 'Each corner of the tile has its own rule. Follow them.', 'spots', {ask: 'In tile 6, the top left number is', answer: 13, tray: [11, 13, 15, 18]}, 'The top left corner adds 2 every time.'),
+    concept('spots', 'One spot at a time', 'spots', {ask: 'In tile 6, the top left number is', answer: 13, tray: [11, 13, 15, 18]}, 'The top left corner adds 2 every time.'),
     you('spots', 'Fill the last stone tile.', 'Q05', 'Follow one corner from tile to tile.'),
     you('spots', 'Build the next totem.', 'Q06', 'Top circle first, then the bottom one, then the square.'),
-    lesson('steps'),
-    concept('steps', 'Grow the stairs and count what each step adds.', 'stairlab', {ask: 'With 9 stairs, the blocks are', answer: 45, tray: [36, 40, 45, 54]}, 'Stair 9 adds 9 blocks to stair 8.'),
+    concept('steps', 'Growing steps', 'stairlab', {ask: 'With 9 stairs, the blocks are', answer: 45, tray: [36, 40, 45, 54]}, 'Stair 9 adds 9 blocks to stair 8.'),
     you('steps', 'Which stair passes the number first?', 'Q04', 'Drag the next column onto the stairs and watch the count.'),
-    lesson('honey'),
-    concept('honey', 'Build honey walls and light the hidden diamonds.', 'honeylab', {ask: 'A wall with side 9 hides', answer: 64, tray: [64, 72, 80, 81]}, 'Compare the diamonds with one less than the side.'),
+    concept('honey', 'Hidden diamonds', 'honeylab', {ask: 'A wall with side 9 hides', answer: 64, tray: [64, 72, 80, 81]}, 'Compare the diamonds with one less than the side.'),
     you('honey', 'Open the honey lock. How many diamonds?', 'Q07', 'Find the side of the wall first.'),
-    lesson('columns'),
-    concept('columns', 'Flip through the circle pictures and see what is new.', 'circles', {ask: 'Picture 20 has this many circles', answer: 42, tray: [40, 41, 42, 44]}, 'There is always one more column than the picture number.'),
+    concept('columns', 'Columns and rows', 'circles', {ask: 'Picture 20 has this many berries', answer: 42, tray: [40, 41, 42, 44]}, 'There is always one more column than the picture number.'),
     you('columns', 'Open the berry lock. How many berries?', 'Q09', 'Count the columns first.'),
-    lesson('rows'),
-    concept('rows', 'Stack rows of cubes and watch the total.', 'rowlab', {ask: 'Top row 1. Cubes in 4 rows', answer: 16, tray: [12, 16, 20, 25]}, 'The rows are 1, 3, 5 and 7.'),
+    concept('rows', 'Stacking rows', 'rowlab', {ask: 'Top row 1. Cubes in 4 rows', answer: 16, tray: [12, 16, 20, 25]}, 'The rows are 1, 3, 5 and 7.'),
     you('rows', 'Build the tallest pyramid without going over.', 'Q10', 'Try a very small top row.'),
-    lesson('pop'),
-    concept('pop', 'Pop a balloon and see what happens next door.', 'poplab', {ask: 'Pop the star in bunch 1. Stars gone', answer: 2, tray: [1, 2, 3]}, 'Only the next bunch is a neighbour.'),
+    concept('pop', 'One pop, many gone', 'poplab', {ask: 'Pop the star in bunch 1. Stars gone', answer: 2, tray: [1, 2, 3]}, 'Only the next bunch is a neighbour.'),
     you('pop', 'Plan your three pops with care.', 'Q11', 'Try the middle bunch at a different time.')
   ]},
 
@@ -111,7 +101,7 @@ const CLASSES = {
 
 const META = {runs: ['runs', 'Apply'], symbols: ['runs', 'Apply'], bridge: ['gaps', 'Analyse'], swap: ['gaps', 'Analyse'], tile: ['linked', 'Apply'], totem: ['linked', 'Analyse'], stairs: ['growth', 'Apply'], honey: ['growth', 'Analyse'], ladder: ['growth', 'Apply'], pyramid: ['growth', 'Apply'], gallery: ['mixed', 'Evaluate']};
 
-const AUDIO_FILES = ['C1-learn-repeats-1', 'C1-learn-repeats-2', 'C1-learn-repeats-3', 'C1-learn-repeats-4', 'C1-learn-repeats-5', 'C1-learn-turns-1', 'C1-learn-turns-2', 'C1-learn-turns-3', 'C1-learn-turns-4', 'C1-learn-turns-5', 'C1-learn-jumps-1', 'C1-learn-jumps-2', 'C1-learn-jumps-3', 'C1-learn-jumps-4', 'C1-learn-jumps-5', 'C1-learn-jumps-6', 'C2-learn-spots-1', 'C2-learn-spots-2', 'C2-learn-spots-3', 'C2-learn-spots-4', 'C2-learn-spots-5', 'C2-learn-steps-1', 'C2-learn-steps-2', 'C2-learn-steps-3', 'C2-learn-steps-4', 'C2-learn-steps-5', 'C2-learn-honey-1', 'C2-learn-honey-2', 'C2-learn-honey-3', 'C2-learn-honey-4', 'C2-learn-honey-5', 'C2-learn-columns-1', 'C2-learn-columns-2', 'C2-learn-columns-3', 'C2-learn-columns-4', 'C2-learn-columns-5', 'C2-learn-rows-1', 'C2-learn-rows-2', 'C2-learn-rows-3', 'C2-learn-rows-4', 'C2-learn-rows-5', 'C2-learn-pop-1', 'C2-learn-pop-2', 'C2-learn-pop-3', 'C2-learn-pop-4'];
+const AUDIO_FILES = ['C1-repeats-1', 'C1-repeats-2', 'C1-repeats-3', 'C1-repeats-4', 'C1-repeats-5', 'C1-turns-1', 'C1-turns-2', 'C1-turns-3', 'C1-turns-4', 'C1-jumps-1', 'C1-jumps-2', 'C1-jumps-3', 'C1-jumps-4', 'C1-jumps-5', 'C1-jumps-6', 'C2-spots-1', 'C2-spots-2', 'C2-spots-3', 'C2-spots-4', 'C2-spots-5', 'C2-spots-6', 'C2-steps-1', 'C2-steps-2', 'C2-steps-3', 'C2-steps-4', 'C2-steps-5', 'C2-honey-1', 'C2-honey-2', 'C2-honey-3', 'C2-honey-4', 'C2-honey-5', 'C2-columns-1', 'C2-columns-2', 'C2-columns-3', 'C2-columns-4', 'C2-rows-1', 'C2-rows-2', 'C2-rows-3', 'C2-rows-4', 'C2-rows-5', 'C2-rows-6', 'C2-pop-1', 'C2-pop-2', 'C2-pop-3', 'C2-pop-4', 'home-Ci', 'home-C1', 'home-C2', 'home-Cc', 'home-ASMT', 'home-done', 'Ci-story', 'Ci-idea-repeats', 'Ci-idea-turns', 'Ci-idea-jumps', 'Ci-idea-spots', 'Ci-idea-steps', 'Ci-idea-honey', 'Ci-idea-columns', 'Ci-idea-rows', 'Ci-idea-pop', 'C1-story', 'C1-y-Q01', 'C1-y-Q03', 'C1-y-Q02', 'C1-y-Q08', 'C2-story', 'C2-y-Q05', 'C2-y-Q06', 'C2-y-Q04', 'C2-y-Q07', 'C2-y-Q09', 'C2-y-Q10', 'C2-y-Q11', 'Cc-story', 'Cc-recap', 'recap-repeats', 'recap-turns', 'recap-jumps', 'recap-spots', 'recap-steps', 'recap-honey', 'recap-columns', 'recap-rows', 'recap-pop', 'Cc-match', 'Cc-self', 'ASMT-story', 'ASMT-m1', 'ASMT-m2', 'ASMT-m3', 'ASMT-m4', 'ASMT-m5', 'ASMT-m6', 'ASMT-m7', 'ASMT-m8', 'ASMT-m9', 'ASMT-m10', 'ASMT-m11', 'ASMT-submit'];
 
 W.CONTENT = {ilm: 'CT_G6_01', grade: 6, version: '7.0.0', title: 'Pattern Jungle', chapter: 'Patterns in Mathematics', guide: 'Tiko', TYPES, BOOK, CONCEPTS, CLASSES, META, AUDIO_FILES};
 })(typeof window !== 'undefined' ? window : globalThis);

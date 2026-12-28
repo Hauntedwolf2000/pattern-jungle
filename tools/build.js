@@ -1,6 +1,6 @@
 /* node tools/build.js : writes assets/audio/audio_script.txt and docs/content_sheet.csv from content.js */
 const fs = require('fs'), path = require('path');
-require('../assets/js/content.js'); require('../assets/js/engines.js'); require('../assets/js/lessons.js');
+require('../assets/js/content.js'); require('../assets/js/engines.js'); require('../assets/js/guides.js');
 const {CONTENT: C, ENGINES: E} = globalThis;
 const root = path.join(__dirname, '..');
 const plain = h => String(h).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/…/g, ', and so on').replace(/\s+/g, ' ').trim();
@@ -8,16 +8,18 @@ const out = [
   'PATTERN JUNGLE - AUDIO SCRIPT (Grade 6, Chapter 1: Patterns in Mathematics)',
   'Voice: Tiko, one consistent natural Indian English voice, 140-160 words per minute, no music under speech (CT-1112, CT-1113).',
   'Save each recording as assets/audio/<FILE>.mp3, then add <FILE> (without .mp3) to AUDIO_FILES in assets/js/content.js.',
-  'Only the concept lessons are voiced. Text shown on screen, feedback and hints are never spoken.',
+  'The voice explains and guides. Text shown on screen, feedback and hints are never spoken.',
   ''
 ];
 const add = (id, text) => out.push(`[${id}.mp3]`, plain(text), '');
 for (const [cid, c] of Object.entries(C.CLASSES)) {
-  const lessons = c.screens.filter(s => s.t === 'teach');
+  const lessons = c.screens.filter(s => s.t === 'act' && s.mode === 'learn' && s.concept);
   if (!lessons.length) continue;
   out.push(`=== ${cid}: ${c.name} (${c.sub}) ===`, '');
-  for (const s of lessons) globalThis.LESSONS[s.concept].forEach((x, i) => add(`${cid}-${s.id}-${i + 1}`, x.say));
+  for (const s of lessons) globalThis.GUIDES[s.concept].forEach((x, i) => add(`${cid}-${s.id}-${i + 1}`, x.say));
 }
+out.push('=== Guidance on the other screens ===', '');
+Object.entries(globalThis.VO).forEach(([id, text]) => add(id, text));
 fs.writeFileSync(path.join(root, 'assets/audio/audio_script.txt'), out.join('\n'));
 
 const csv = v => `"${String(v).replace(/"/g, '""')}"`;

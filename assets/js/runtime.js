@@ -175,7 +175,7 @@ function header(title, sub) {
   const bar = el('div', 'bar');
   bar.append(el('div', 'nm', `${title}<small>${sub}</small>`), el('span', 'sp'), el('span', 'xp', `${emblem(conceptNow())}<b>${S.xp}</b> XP`));
   if (cls && !cs().done) bar.append(icon('help', 'Hint', hint));
-  bar.append(icon(S.voice ? 'voice' : 'mute', S.voice ? 'Sound on' : 'Sound off', () => { S.voice = !S.voice; save(); S.voice ? speakNow() : hush(); const p = $('.says', board()); if (p) p.hidden = S.voice && (TTS || C.AUDIO_FILES.length > 0); music(); header(title, sub); }));
+  bar.append(icon(S.voice ? 'voice' : 'mute', S.voice ? 'Sound on' : 'Sound off', () => { S.voice = !S.voice; save(); S.voice ? speakNow() : hush(); const p = $('.labsays', board()); if (p) p.hidden = heardVoice(); music(); header(title, sub); }));
   bar.append(icon('restart', 'Restart course', restart));
   h.append(bar);
   h.insertAdjacentHTML('beforeend', '<div class="logobox"><img class="logo" src="assets/img/ulipsu-logo.svg" alt="Ulipsu"></div>');
@@ -228,12 +228,8 @@ function nextStep() {
     return {say: `Happy with your answer? Tap ${label}.`, at: [main]};
   }
   if (b('.charms')) { const c = b('.charmcard:not(.seen)'); return c ? {say: 'Tap a charm you have not opened yet.', at: [c], to: c} : go; }
-  if (b('.teach')) { const t = b('.tapme'); if (t) return {say: t.getAttribute('aria-label') + '.', at: [t], to: t}; if (b('.target')) return {say: 'Listen first.', at: [b('.vobar')]}; return go; }
   if (main && main.disabled && !voDone) return {say: 'Listen to the end first.', at: [b('.vobar')]};
-  if (b('.work .split.wait')) {
-    const goal = b('.goals li:not(.on)'), control = b('.controls');
-    return {say: `Try this: ${goal.lastChild.textContent}. Use the controls under the picture.`, at: [goal, control], to: control};
-  }
+  if (act && act.lab && act.lab.target) { const t = act.lab.target(); return {say: b('.todo').textContent + '.', at: [b('.todo'), t], to: t}; }
   if (kind === 'paint') {
     if (!b('.stampkey.on') && !b('.place.inked')) return {say: 'Tap one number stamp.', at: [b('.stamps')], to: b('.stampkey')};
     if (!b('.place.inked')) return {say: 'Now slide across the empty places to stamp them.', at: [b('.places')], to: b('.place:not(.fixed)')};
@@ -325,6 +321,8 @@ function render() {
   const c = C.CLASSES[cls], s = screens()[cs().i];
   frame(); header(c.name, `${c.sub} · ${s.title}`);
   VIEW[s.t](s);
+  const line = `${cls}-${s.id}`; /* the guided simulations speak for themselves */
+  if (window.VO[line] && !cs().items[s.id]?.done) narrate(line, line, window.VO[line]);
   progress(); sync();
 }
 const banner = say => {
@@ -347,6 +345,36 @@ function mount(kind, spec, value, change) {
 }
 const shake = () => { const h = act.host; h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); };
 
+/* the voice explains, then the child tries one thing in the simulation; reaching it brings the next explanation */
+const heardVoice = () => S.voice && (TTS || C.AUDIO_FILES.length > 0);
+function guide(s) {
+  const steps = window.GUIDES[s.concept], lab = act.lab, host = act.host, gateMain = gate;
+  let at = 0, open = false, moving = false;
+  const find = () => (steps[at].at ? $(steps[at].at, host) : null);
+  const check = () => {
+    if (!open || moving || !steps[at].ok || !steps[at].ok(lab.now)) return;
+    moving = true; open = false; lab.good(); lab.target = null; host.querySelectorAll('.tapme').forEach(n => n.classList.remove('tapme'));
+    setTimeout(() => { moving = false; if (host.isConnected) { at++; paint(); } }, 1500); /* time to see what the simulation did */
+  };
+  gate = () => {
+    gateMain();
+    if (!voDone || open || moving) return;
+    open = true; lab.left.inert = false; lab.open();
+    if (!steps[at].ok) return lab.finish(steps[at].rule);
+    lab.target = find;
+    const t = find(); if (t) { t.classList.add('tapme'); point(null, t); }
+    check(); /* already there */
+  };
+  const paint = () => {
+    open = false; lab.left.inert = true;
+    lab.step(steps[at], at, steps.length, !heardVoice());
+    narrate(`${cls}-${s.id}-${at}`, `${cls}-${s.id}-${at + 1}`, steps[at].say);
+    sync();
+  };
+  lab.on = check;
+  paint();
+}
+
 const VIEW = {
   story(s) {
     board().append(el('div', 'story', `<img src="assets/img/tiko-wave.webp" alt="Tiko the parrot"><p>${s.say}</p>`));
@@ -354,7 +382,7 @@ const VIEW = {
   },
   /* one idea of the introduction: its picture plays by itself, over and over */
   slide(s) {
-    const c = C.CONCEPTS[s.idea], scenes = window.LESSONS[s.idea].slice(0, 3);
+    const c = C.CONCEPTS[s.idea], scenes = window.SCENES[s.idea].slice(0, 3);
     banner(s.say);
     const scene = el('div', 'teach'), last = screens().filter(x => x.t === 'slide').pop() === s;
     board().append(scene, el('div', 'idea', `${emblem(s.idea, '')}<p>${c.learn}</p>`));
@@ -365,47 +393,6 @@ const VIEW = {
     if (!at) { const t = setInterval(() => { if (!scene.isConnected) return clearInterval(t); at = (at + 1) % 3; show(); }, 1900); }
     footer(back(), 'Next', () => (last ? award('tour', 5, () => move(1)) : move(1)));
   },
-  /* the lesson: the child touches the glowing thing in the picture, the picture changes, one sentence explains it */
-  teach(s) {
-    const d = cs().data[s.id] || (cs().data[s.id] = {at: 0});
-    const list = window.LESSONS[s.concept];
-    banner(s.say);
-    const scene = el('div', 'teach'), says = el('p', 'says'), doit = el('p', 'doit'), dots = el('div', 'ldots');
-    board().append(scene, says, doit, dots);
-    nudge = 'Touch the glowing part of the picture.';
-    footer(back(), 'Next', () => award(s.id, 5, () => move(1)), () => d.at >= list.length - 1);
-    const gateMain = gate;
-    let target = null, shown = false;
-    const advance = () => { if (!voDone || d.at >= list.length - 1) return; d.at++; save(); unmark(); hand.setAttribute('hidden', ''); paint(); };
-    /* once the sentence has been read, the thing to touch starts to glow and the hand shows it */
-    gate = () => {
-      gateMain();
-      if (!target || !voDone) return;
-      target.classList.add('tapme');
-      doit.hidden = false;
-      if (!shown) { shown = true; point(null, target); }
-    };
-    const paint = () => {
-      const step = list[d.at], after = list[d.at + 1];
-      scene.innerHTML = step.html;
-      says.textContent = step.say;
-      says.hidden = S.voice && (TTS || C.AUDIO_FILES.length > 0);
-      target = null; shown = false; doit.hidden = true;
-      if (after) {
-        target = after.tap ? $(after.tap, scene) : null;
-        if (!target) { target = el('span', 'ghost-next', '?'); ($('.lrow, .lstairs, .lpyr, .lstack', scene) || scene).append(target); }
-        target.classList.add('target');
-        target.setAttribute('role', 'button'); target.setAttribute('tabindex', '0'); target.setAttribute('aria-label', after.btn);
-        target.addEventListener('click', advance);
-        target.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); } });
-        doit.textContent = '\u261d ' + after.btn;
-      }
-      dots.innerHTML = list.map((_, i) => `<i class="${i <= d.at ? 'on' : ''}"></i>`).join('');
-      narrate(`${cls}-${s.id}-${d.at}`, `${cls}-${s.id}-${d.at + 1}`, step.say);
-      sync();
-    };
-    paint();
-  },
   /* nine charms: tap each one to see its idea move. In the introduction it says what is coming, at the end what was learnt. */
   tour(s) {
     const d = cs().data[s.id] || (cs().data[s.id] = {seen: {}});
@@ -415,15 +402,16 @@ const VIEW = {
     const grid = el('div', 'charms'), show = el('div', 'showcase');
     board().append(el('div', 'tour'));
     $('.tour', board()).append(grid, show);
-    const open = key => {
+    const open = (key, voice) => {
       const c = C.CONCEPTS[key], line = c[s.mode];
       d.seen[key] = 1; save();
       [...grid.children].forEach(b => { b.classList.toggle('seen', !!d.seen[b.dataset.k]); b.classList.toggle('on', b.dataset.k === key); });
       show.innerHTML = `${emblem(key, 'big')}<h3>${c.name}</h3><div class="demo">${c.demo.map((t, i) => `<span style="animation-delay:${i * 260}ms">${t}</span>`).join('')}</div><p>${line}</p>`;
       sync();
+      if (voice && voDone) speak('recap-' + key, window.VO['recap-' + key]);
     };
     keys.forEach(key => {
-      const b = btn('charmcard', `${emblem(key, '')}<b>${C.CONCEPTS[key].name}</b>`, () => open(key));
+      const b = btn('charmcard', `${emblem(key, '')}<b>${C.CONCEPTS[key].name}</b>`, () => open(key, true));
       b.dataset.k = key; b.classList.toggle('seen', !!d.seen[key]); grid.append(b);
     });
     show.innerHTML = '<p class="wait">Tap a charm</p>';
@@ -448,6 +436,7 @@ const VIEW = {
       d.fails = (d.fails || 0) + 1; save(); wrong = JSON.stringify(a); shake(); note('Not yet. Try again.');
       if (d.fails >= 2 && !$('.showme', panel())) panel().append(btn('tool showme', 'Show me', () => { d.done = true; d.val = answer(); save(); render(); }));
     }, ready);
+    if (act.lab) guide(s);
   },
   self(s) {
     const d = cs().data[s.id] || (cs().data[s.id] = {});
@@ -632,7 +621,8 @@ function parrot(to, lock) {
 function home() {
   frame('map'); header(C.title, `${C.chapter}${REVIEW ? ' · Preview' : ''}`);
   const isDone = k => !!(S.classes[k] && S.classes[k].done);
-  const next = ORDER.find(k => !isDone(k));
+  const next = ORDER.find(k => !isDone(k)), hello = 'home-' + (next || 'done');
+  speak(hello, window.VO[hello]);
   board().classList.add('mapboard');
   board().innerHTML = `<img class="mapart" src="assets/img/ground.webp" alt="Jungle map with a trail through five places"><svg class="trail" viewBox="0 0 1840 820" preserveAspectRatio="none" aria-hidden="true">${LEGS.map((d, i) => `<path d="${d}" class="${isDone(ORDER[i]) ? 'walked' : ''}"/>`).join('')}</svg>`;
   ORDER.forEach((k, i) => {

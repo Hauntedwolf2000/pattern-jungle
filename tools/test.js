@@ -1,5 +1,5 @@
 /* node tools/test.js : solver answers for the book questions + 1,000-seed variant test (CT-502, CT-704, CT-803) */
-require('../assets/js/content.js'); require('../assets/js/engines.js'); require('../assets/js/lessons.js');
+require('../assets/js/content.js'); require('../assets/js/engines.js'); require('../assets/js/guides.js');
 const {CONTENT: C, ENGINES: E, KIT: K} = globalThis;
 const KEY = {Q01: 3, Q02: [5, 27], Q03: '#17#', Q04: 6, Q05: [5, 6, 6, 7], Q06: [18, 37, 19], Q07: 121, Q08: [22, 21], Q09: 184, Q10: 5, Q11: 7};
 let bad = 0;
@@ -31,7 +31,8 @@ for (const [cid, c] of Object.entries(C.CLASSES)) for (const s of c.screens) {
 }
 /* every concept problem has its lesson before it */
 for (const [cid, c] of Object.entries(C.CLASSES)) c.screens.forEach((s, i) => {
-  if (s.t !== 'act' || !['learn', 'you'].includes(s.mode) || !s.concept) return;
-  if (!c.screens.slice(0, i).some(x => x.t === 'teach' && x.concept === s.concept) || !globalThis.LESSONS[s.concept]) { bad++; console.log('lesson FAIL', cid, s.id); }
+  if (s.t !== 'act' || s.mode !== 'you') return;
+  if (!c.screens.slice(0, i).some(x => x.mode === 'learn' && x.concept === s.concept) || !globalThis.GUIDES[s.concept]) { bad++; console.log('lesson FAIL', cid, s.id); }
 });
+for (const [cid, c] of Object.entries(C.CLASSES)) c.screens.forEach(s => { if (!(s.t === 'act' && s.mode === 'learn' && s.concept) && !globalThis.VO[`${cid}-${s.id}`]) { bad++; console.log('voice FAIL', cid, s.id); } });
 process.exit(bad ? 1 : 0);
