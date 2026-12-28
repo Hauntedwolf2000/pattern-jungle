@@ -1,209 +1,143 @@
 PATTERN JUNGLE - AUDIO SCRIPT (Grade 6, Chapter 1: Patterns in Mathematics)
 Voice: Tiko, one consistent natural Indian English voice, 140-160 words per minute, no music under speech (CT-1112, CT-1113).
 Save each recording as assets/audio/<FILE>.mp3, then add <FILE> (without .mp3) to AUDIO_FILES in assets/js/content.js.
-Lines with learner-specific numbers, feedback, hints and answers are deliberately not listed: the device voice reads generated prompts; feedback is never read.
+Only the concept lessons are voiced. Text shown on screen, feedback and hints are never spoken.
 
-[home.mp3]
-The Sun Stone is lost in the jungle. Follow the trail.
+=== C1: Vine Bridge (Number Patterns) ===
 
-=== Ci: Base Camp (Class Introduction) ===
+[C1-learn-repeats-1.mp3]
+Listen to the drum. The first number is 2. It comes one time.
 
-[Ci-story.mp3]
-The Sun Stone is lost. Every path is locked by a pattern.
+[C1-learn-repeats-2.mp3]
+Next is 3. It comes two times.
 
-[Ci-lanterns.mp3]
-Drag numbers into the empty stones.
+[C1-learn-repeats-3.mp3]
+Now 4. It comes three times.
 
-[Ci-signs.mp3]
-Finish the signs on the trail.
+[C1-learn-repeats-4.mp3]
+See the rule? Each new number comes one more time than the last.
 
-[Ci-grow.mp3]
-The jumps are changing. Finish the path.
+[C1-learn-repeats-5.mp3]
+So 5 will come four times. You can know it before you hear it.
 
-[Ci-baskets.mp3]
-Sort the paths into the right basket.
+[C1-learn-turns-1.mp3]
+Butterfly cards arrive. A blue card has a sign between two numbers.
 
-[Ci-end.mp3]
-Base Camp is complete.
+[C1-learn-turns-2.mp3]
+An orange card is different. One number sits between two signs.
 
-=== C1: Vine Bridge (Class 1) ===
+[C1-learn-turns-3.mp3]
+Blue, orange, blue, orange. The two kinds take turns.
 
-[C1-story.mp3]
-A rope bridge sways over the river. Repair it to cross.
+[C1-learn-turns-4.mp3]
+Put each colour in its own row. Now each row is easy to read.
 
-[C1-groups.mp3]
-Finish the path.
+[C1-learn-turns-5.mp3]
+Blue numbers go 4, 6, then 10, 12, then 16, 18. The next blue card follows its own row.
 
-[C1-rule-runs.mp3]
-Now say the rule you used.
+[C1-learn-jumps-1.mp3]
+The frog sits on 2. Watch each jump it makes.
 
-[C1-t-runs.mp3]
-How many 9s come in the next 20 places?
+[C1-learn-jumps-2.mp3]
+It lands on 4. That jump is plus 2.
 
-[C1-t-runs-q1.mp3]
-How many times does 5 come?
+[C1-learn-jumps-3.mp3]
+Now 7. That jump is plus 3.
 
-[C1-t-runs-q2.mp3]
-So how many times will 6 come?
+[C1-learn-jumps-4.mp3]
+11, then 16. The jumps are plus 2, 3, 4, 5. Each jump grows by 1.
 
-[C1-t-runs-q3.mp3]
-You paint the next places. Where do you start?
+[C1-learn-jumps-5.mp3]
+If one number is wrong, two jumps next to it look strange.
 
-[C1-y-symbols.mp3]
-Which piece is missing?
+[C1-learn-jumps-6.mp3]
+Change 12 to 11. The jumps are in order again.
 
-[C1-frog.mp3]
-Make the frog hop. Where will it land next?
+=== C2: Totem Temple (Picture Patterns) ===
 
-[C1-spot.mp3]
-One stone is wrong. Drag the right number onto it.
+[C2-learn-spots-1.mp3]
+Here are three tiles. Four numbers change at once. That looks hard.
 
-[C1-t-fix.mp3]
-Repair the bridge. One stone is wrong.
+[C2-learn-spots-2.mp3]
+Look only at the top left corner. 3, 5, 7. It adds 2.
 
-[C1-t-fix-q1.mp3]
-Tap the spaces. What are the first jumps?
+[C2-learn-spots-3.mp3]
+Now only the top right corner. 5, 8, 11. It adds 3.
 
-[C1-t-fix-q2.mp3]
-Which jump should come next?
+[C2-learn-spots-4.mp3]
+Do the same for every corner, and the next tile is ready.
 
-[C1-y-swap.mp3]
-Swap one stone between the rows so both are right.
+[C2-learn-spots-5.mp3]
+A totem works the same way. Follow the top circle, then the bottom one. The square is the two circles added.
 
-[C1-end.mp3]
-Vine Bridge is complete.
+[C2-learn-steps-1.mp3]
+One stair, made of one block.
 
-=== C2: Totem Temple (Class 2) ===
+[C2-learn-steps-2.mp3]
+The second stair is 2 blocks tall. 1 and 2 make 3 blocks.
 
-[C2-story.mp3]
-The temple doors open only for true builders.
+[C2-learn-steps-3.mp3]
+The third stair adds 3. Now there are 6 blocks.
 
-[C2-t-tile.mp3]
-Fill the last stone tile.
+[C2-learn-steps-4.mp3]
+The fourth adds 4. Each new stair adds its own height.
 
-[C2-t-tile-q1.mp3]
-Look only at the top left. What happens?
+[C2-learn-steps-5.mp3]
+Which stair first has more than 8 blocks? 6 is not enough. 10 is. So it is stair 4.
 
-[C2-t-tile-q2.mp3]
-Do the other corners do that too?
+[C2-learn-honey-1.mp3]
+A honey wall with side 2 has 4 hexagons.
 
-[C2-t-totem.mp3]
-Build the next totem.
+[C2-learn-honey-2.mp3]
+Between them hides one diamond.
 
-[C2-t-totem-q1.mp3]
-Which part goes up by the same amount?
+[C2-learn-honey-3.mp3]
+Side 3 hides 4 diamonds. That is 2 times 2.
 
-[C2-t-totem-q2.mp3]
-In the first totem, 3 and 4 make which square?
+[C2-learn-honey-4.mp3]
+Side 4 hides 9 diamonds. That is 3 times 3.
 
-[C2-y-totem.mp3]
-Your totem. Build it.
+[C2-learn-honey-5.mp3]
+If you know only the hexagons, find the side first. 25 hexagons means side 5, so 4 times 4 diamonds.
 
-[C2-garden.mp3]
-Grow the tile garden. Spot the number rule.
+[C2-learn-columns-1.mp3]
+Picture 1 has 2 columns, with 2 berries in each.
 
-[C2-t-stairs.mp3]
-Which stair is the first with more than 20 blocks?
+[C2-learn-columns-2.mp3]
+Picture 2 has one new column. Look for the golden berries.
 
-[C2-t-stairs-q1.mp3]
-How many blocks are in stair 3?
+[C2-learn-columns-3.mp3]
+Picture 3 adds one more column. Every picture adds 2 berries.
 
-[C2-t-stairs-q2.mp3]
-What does stair 4 add to stair 3?
+[C2-learn-columns-4.mp3]
+The columns are always the picture number plus 1.
 
-[C2-t-honey.mp3]
-A wall has 144 hexagons. How many diamonds?
+[C2-learn-columns-5.mp3]
+So picture 10 has 11 columns. 11 times 2 is 22. No need to draw them all.
 
-[C2-t-honey-q1.mp3]
-How many diamonds are in the wall with side 3?
+[C2-learn-rows-1.mp3]
+A pyramid starts at the top. Here the top row is 1 cube.
 
-[C2-t-honey-q2.mp3]
-A wall of 144 has how many on each side?
+[C2-learn-rows-2.mp3]
+The row below has 2 more. That is 3.
 
-[C2-t-ladder.mp3]
-How many circles are in picture 91?
+[C2-learn-rows-3.mp3]
+Then 5. Now we used 9 cubes.
 
-[C2-t-ladder-q1.mp3]
-How many circles does each new picture add?
+[C2-learn-rows-4.mp3]
+Say we have only 12 cubes. The next row needs 7, and that is too many.
 
-[C2-t-ladder-q2.mp3]
-Picture 1 has 2 columns. Picture 91 has?
+[C2-learn-rows-5.mp3]
+So 3 levels is the tallest. A small top row leaves cubes for more levels.
 
-[C2-y-ladder.mp3]
-Open the lock for your picture.
+[C2-learn-pop-1.mp3]
+Three bunches stand side by side. Shapes are on the balloons.
 
-[C2-y-pyramid.mp3]
-Build the tallest pyramid. Use 30 cubes or fewer.
+[C2-learn-pop-2.mp3]
+The star in bunch 1 pops. The star next door pops too. That is 2.
 
-[C2-end.mp3]
-Totem Temple is complete.
+[C2-learn-pop-3.mp3]
+Start again. The middle star has two neighbours, so 3 stars pop.
 
-=== Cc: Stone Gate (Class Conclusion) ===
-
-[Cc-story.mp3]
-One gate stands before the peak. Use all you learnt.
-
-[Cc-four.mp3]
-Match each path to its secret.
-
-[Cc-ropes.mp3]
-Tie a rope between every two friends.
-
-[Cc-snow.mp3]
-Grow the snowflake. How many sides come next?
-
-[Cc-pop.mp3]
-Practice: one balloon from each bunch. Pop all you can.
-
-[Cc-y-balloons.mp3]
-Three bunches, three pops. Remove the most.
-
-[Cc-make.mp3]
-Make your own secret path.
-
-[Cc-self.mp3]
-How sure do you feel now?
-
-[Cc-end.mp3]
-Stone Gate is complete.
-
-=== ASMT: Treasure Peak (Interactive Assessment) ===
-
-[ASMT-story.mp3]
-Ten locks guard the Sun Stone. You submit only once.
-
-[ASMT-m1.mp3]
-How many of that number are in the next places?
-
-[ASMT-m2.mp3]
-Which piece is missing?
-
-[ASMT-m3.mp3]
-Repair the one wrong stone.
-
-[ASMT-m4.mp3]
-Swap one pair of stones.
-
-[ASMT-m5.mp3]
-Fill the last tile.
-
-[ASMT-m6.mp3]
-Build the next totem.
-
-[ASMT-m7.mp3]
-Which stair passes the number?
-
-[ASMT-m8.mp3]
-How many diamonds?
-
-[ASMT-m9.mp3]
-How many circles?
-
-[ASMT-m10.mp3]
-Build the tallest pyramid.
-
-[ASMT-submit.mp3]
-Check your locks, then submit.
-
-[ASMT-end.mp3]
-Treasure Peak is complete.
+[C2-learn-pop-4.mp3]
+If an end star pops first, the middle star is lost. So plan which bunch goes first.

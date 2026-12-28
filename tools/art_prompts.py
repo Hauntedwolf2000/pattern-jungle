@@ -21,6 +21,13 @@ SHEETS = {
               f"(same green feathers, khaki explorer hat, orange neckerchief, satchel) really FLYING, seen from the side facing RIGHT, body tilted horizontal, head forward, tail streaming behind, feet tucked up. "
               f"Body, head and size are identical and in the same place in every cell; only the wings move, in this order: cell 1 wings raised high above the back, cell 2 wings stretched out level at mid stroke, "
               f"cell 3 wings swept fully down below the belly, cell 4 wings half raised on the way back up. Natural bird wings with layered flight feathers. {CLEAR} {STYLE} {NOTEXT}",
+    "emblems": f"A sprite sheet laid out as an exact grid of 3 columns by 3 rows with wide empty margins, one separate round jungle charm centred in each cell, all nine the same size with the same carved wooden rim: "
+               f"1 a green tree frog leaping, 2 a bamboo drum with two beaters, 3 two butterflies, one blue and one orange, 4 a carved totem face, 5 a stone staircase of growing steps, "
+               f"6 a piece of golden honeycomb, 7 two neat rows of red berries on a vine, 8 a small pyramid of stacked stone cubes, 9 a bunch of three balloons. {CLEAR} {STYLE} {NOTEXT}",
+    "pieces": f"A sprite sheet of game pieces laid out as an exact grid of 4 columns by 3 rows with very wide empty margins, one separate object centred in each cell, never touching another, no rims or frames around them: "
+              f"1 a sitting green tree frog seen from the front, 2 a round bamboo drum head seen straight from above with a plain empty pale centre, 3 a blue butterfly with open wings, 4 an orange butterfly with open wings, "
+              f"5 one square sandstone block seen straight from the front, 6 one square mossy green stone block seen straight from the front, 7 one single round red berry, 8 one single round golden yellow berry, "
+              f"9 a terracotta red balloon with a small knot, 10 a sage green balloon with a small knot, 11 a dusty blue balloon with a small knot, 12 a golden honey drop. {CLEAR} {STYLE} {NOTEXT}",
 }
 REFERENCE = {"flight": "reference.png"} # put the picture next to the sheet's folder before running
 

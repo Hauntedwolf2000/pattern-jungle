@@ -8,12 +8,12 @@ const ORDER = ['Ci', 'C1', 'C2', 'Cc', 'ASMT'];
 const CREDIT = [1, .7, .1], TRIES = 3;
 const BANDS = [[85, 'Gold'], [60, 'Silver'], [0, 'Bronze']];
 const REVIEW = /[?&]review=1/.test(location.search) && /^(file:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href);
-const KEY = `pattern-jungle6-${C.ilm}-${LMS.learner.id || 'local'}${REVIEW ? '-review' : ''}`;
+const KEY = `pattern-jungle6-v7-${C.ilm}-${LMS.learner.id || 'local'}${REVIEW ? '-review' : ''}`;
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'a-' + Date.now().toString(36) + Math.random().toString(36).slice(2));
 const plain = h => String(h).replace(/<br>/g, ' ').replace(/<[^>]+>/g, '');
 
 /* ---------- state (CT-1203) ---------- */
-const fresh = () => ({seed: LMS.learner.id ? hash(LMS.learner.id) : Math.floor(Math.random() * 1e9), voice: true, xp: 0, won: {}, perch: 0, classes: {}, shown: {}});
+const fresh = () => ({seed: LMS.learner.id ? hash(LMS.learner.id) : Math.floor(Math.random() * 1e9), voice: true, xp: 0, won: {}, perch: 0, classes: {}, shown: {}, charms: {}, heard: {}});
 let S = fresh();
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* start fresh */ }
 let cls = null; /* current class id, or null for the map */
@@ -48,7 +48,11 @@ function speakNow(i = 0) {
   const l = lines[i];
   if (!touched || !S.voice || !l) return duck(false);
   duck(true);
-  if (C.AUDIO_FILES.includes(l.id)) { player = new Audio(`assets/audio/${l.id}.mp3`); player.onended = () => speakNow(i + 1); player.play().catch(() => {}); return; }
+  if (C.AUDIO_FILES.includes(l.id) && !l.broken) {
+    player = new Audio(`assets/audio/${l.id}.mp3`); player.onended = () => speakNow(i + 1);
+    player.onerror = () => { if (lines[i] === l) { l.broken = true; player = null; speakNow(i); } }; /* no clip: the device voice reads the line */
+    player.play().catch(() => {}); return;
+  }
   if (!TTS) return duck(false);
   const u = new SpeechSynthesisUtterance(l.text);
   if (VO) { u.voice = VO; u.lang = VO.lang; } else u.lang = 'en-IN';
@@ -58,6 +62,36 @@ function speakNow(i = 0) {
 }
 /* speak(id, text, id, text, ...) reads the lines in order; browsers stay silent until the first tap */
 const speak = (...pairs) => { lines = []; for (let i = 0; i < pairs.length; i += 2) lines.push({id: pairs[i], text: plain(pairs[i + 1])}); speakNow(); };
+/* A screen is read aloud once while a bar fills; its main button stays locked until the bar is full.
+   With sound off, or no device voice, the bar still runs for the reading time. */
+const PACE = 1;
+let voDone = true, voTimer = 0;
+function stopNarration() { clearInterval(voTimer); voDone = true; }
+function narrate(key, ...pairs) {
+  stopNarration();
+  speak(...pairs);
+  if (S.heard[key]) return;
+  voDone = false;
+  const old = $('.vobar', board()); if (old) old.remove();
+  const words = lines.map(l => l.text).join(' ').split(/\s+/).length;
+  const need = (words * 380 + 500 * lines.length) * PACE, started = Date.now();
+  const bar = el('div', 'vobar', '<span>Listen</span><i><b></b></i>');
+  bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'voice over');
+  board().append(bar);
+  voTimer = setInterval(() => {
+    const t = Date.now() - started;
+    const on = touched && S.voice, clip = on && player, length = clip && isFinite(player.duration) ? player.duration * 1000 : 0;
+    const talking = on && (clip ? !player.paused && !player.ended : TTS && (speechSynthesis.speaking || speechSynthesis.pending));
+    if (length) { /* a recorded clip: the bar follows the recording itself */
+      $('b', bar).style.width = 100 * player.currentTime * 1000 / length + '%';
+      if (talking && t < length * 2 + 3000) return;
+    }
+    /* hold near the end while the voice is still talking, but never for ever */
+    const done = t >= need * 2 + 3000 || (t >= need && !talking) || (length && player.ended) || (t > 1500 && on && TTS && !talking && t >= need * .6);
+    $('b', bar).style.width = (done ? 100 : Math.min(95, 100 * t / need)) + '%';
+    if (done) { clearInterval(voTimer); voDone = true; S.heard[key] = 1; save(); bar.classList.add('full'); $('span', bar).textContent = 'Your turn'; sync(); }
+  }, 100);
+}
 const firstTouch = () => { if (!touched) { touched = true; setTimeout(speakNow, 0); } };
 addEventListener('pointerdown', firstTouch, true); addEventListener('keydown', firstTouch, true);
 /* touch screens only allow sound once the finger lifts */
@@ -68,7 +102,7 @@ const hand = $('#hand');
 function showDrag(kind) {
   if (S.shown[kind]) return;
   const from = $('#board .piece'), to = $('#board .drop:not(.piece)') || $('#board .drop');
-  if (!from || !to || !hand.animate) return;
+  if (!from || !to || !hand.animate || from.closest('[inert]')) return;
   S.shown[kind] = 1;
   const at = node => { const r = node.getBoundingClientRect(), s = stage.getBoundingClientRect(), k = +stage.dataset.k; return {left: (r.left - s.left + r.width / 2) / k + 'px', top: (r.top - s.top + r.height / 2) / k + 'px'}; };
   hand.removeAttribute('hidden');
@@ -79,20 +113,26 @@ function showDrag(kind) {
 
 /* ---------- XP: paid once per activity, fewer for later tries ---------- */
 const XP = [10, 7, 5];
-const coin = '<img class="coin" src="assets/img/coin.webp" alt="">';
+const emblem = (key, cls = 'coin') => `<img class="${cls}" src="assets/img/${key ? 'charm-' + key : 'coin'}.webp" alt="">`;
+const conceptNow = () => (cls && !cs().done ? (screens()[cs().i] || {}).concept : null);
 function award(id, points, then) {
   const key = `${cls}-${id}`;
   if (S.won[key]) return then();
-  S.won[key] = points; S.xp += points; save();
+  S.won[key] = points; S.xp += points;
+  /* the charm is won with the last screen of its idea */
+  const here = screens()[cs().i], idea = here && here.concept;
+  let charm = null;
+  if (idea && cls !== 'ASMT' && !S.charms[idea] && !screens().slice(cs().i + 1).some(x => x.concept === idea)) { S.charms[idea] = 1; charm = C.CONCEPTS[idea].charm; }
+  save();
   /* the screen holds still until the coins have landed */
   let moved = false;
   const next = () => { if (moved) return; moved = true; $('#app').inert = false; then(); };
   $('#app').inert = true; unpick(); hand.setAttribute('hidden', '');
-  celebrate(points, next);
+  celebrate(points, next, idea, charm);
   setTimeout(next, 2600); /* in case the browser pauses the animation */
 }
 /* "+10 XP" pops in the middle, then spinning coins burst out and arc into the counter, which counts up as they land */
-function celebrate(points, done) {
+function celebrate(points, done, idea, charm) {
   const count = v => { const n = $('#top .xp b'); if (n) n.textContent = v; };
   const pill = $('#top .xp');
   if (!pill || !stage.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { count(S.xp); setTimeout(done, 300); return; }
@@ -100,14 +140,14 @@ function celebrate(points, done) {
   const dx = (r.left - s.left + r.width / 2) / k - 960, dy = (r.top - s.top + r.height / 2) / k - 540;
   const at = (x, y, z) => `translate(-50%,-50%) translate(${x}px,${y}px) scale(${z})`;
   const before = S.xp - points; count(before);
-  const chip = el('div', 'xpfly', `${coin}<b>+${points} XP</b>`);
+  const chip = el('div', 'xpfly', `${emblem(idea)}<b>+${points} XP${charm ? '<small>' + charm + ' won!</small>' : ''}</b>`);
   chip.setAttribute('aria-hidden', 'true'); stage.append(chip);
   chip.animate([{transform: at(0, 0, .3), opacity: 0}, {transform: at(0, 0, 1.15), opacity: 1, offset: .25}, {transform: at(0, 0, 1), opacity: 1, offset: .75}, {transform: at(0, -60, .9), opacity: 0}],
     {duration: 1200, easing: 'ease-out', fill: 'forwards'}).onfinish = () => chip.remove();
   const n = Math.min(12, points + 2);
   let landed = 0;
   for (let i = 0; i < n; i++) {
-    const c = el('div', 'flycoin', coin); c.setAttribute('aria-hidden', 'true'); stage.append(c);
+    const c = el('div', 'flycoin', emblem(idea)); c.setAttribute('aria-hidden', 'true'); stage.append(c);
     const angle = Math.PI * 2 * i / n, bx = Math.cos(angle) * (170 + 60 * (i % 3)), by = Math.sin(angle) * (120 + 40 * (i % 3));
     $('img', c).animate([{transform: 'scaleX(1)'}, {transform: 'scaleX(.15)'}, {transform: 'scaleX(1)'}], {duration: 420, iterations: Infinity, delay: -i * 60});
     c.animate([{transform: at(0, 0, .2), opacity: 0}, {transform: at(bx, by, 1), opacity: 1, offset: .3}, {transform: at(bx * 1.05, by + 50, 1), opacity: 1, offset: .45},
@@ -133,9 +173,9 @@ const icon = (name, label, fn) => { const b = btn('ib ' + name, `<svg viewBox="0
 function header(title, sub) {
   const h = $('#top'); h.innerHTML = '';
   const bar = el('div', 'bar');
-  bar.append(el('div', 'nm', `${title}<small>${sub}</small>`), el('span', 'sp'), el('span', 'xp', `${coin}<b>${S.xp}</b> XP`));
+  bar.append(el('div', 'nm', `${title}<small>${sub}</small>`), el('span', 'sp'), el('span', 'xp', `${emblem(conceptNow())}<b>${S.xp}</b> XP`));
   if (cls && !cs().done) bar.append(icon('help', 'Hint', hint));
-  bar.append(icon(S.voice ? 'voice' : 'mute', S.voice ? 'Sound on' : 'Sound off', () => { S.voice = !S.voice; save(); S.voice ? speakNow() : hush(); music(); header(title, sub); }));
+  bar.append(icon(S.voice ? 'voice' : 'mute', S.voice ? 'Sound on' : 'Sound off', () => { S.voice = !S.voice; save(); S.voice ? speakNow() : hush(); const p = $('.says', board()); if (p) p.hidden = S.voice && (TTS || C.AUDIO_FILES.length > 0); music(); header(title, sub); }));
   bar.append(icon('restart', 'Restart course', restart));
   h.append(bar);
   h.insertAdjacentHTML('beforeend', '<div class="logobox"><img class="logo" src="assets/img/ulipsu-logo.svg" alt="Ulipsu"></div>');
@@ -150,10 +190,10 @@ const face = label => (GLYPH[label] ? `<svg class="gl" viewBox="0 0 24 24" aria-
 /* using the activity puts the progress bar back */
 let walk = null;
 const unmark = () => { document.querySelectorAll('.next-step').forEach(n => n.classList.remove('next-step')); if (walk) { walk.cancel(); walk = null; } };
-const closeHint = () => { if (panel().classList.contains('showhow')) hush(); panel().classList.remove('showhow'); unmark(); clearNote(); };
+const closeHint = () => { panel().classList.remove('showhow'); unmark(); clearNote(); };
 for (const type of ['pointerdown', 'keydown']) $('#board').addEventListener(type, () => closeHint(), true);
 function frame(mode) {
-  hush(); lines = []; wrong = null; unpick(); hand.setAttribute('hidden', '');
+  hush(); stopNarration(); lines = []; wrong = null; unpick(); hand.setAttribute('hidden', '');
   $('#app').dataset.mode = mode || 'play';
   for (const n of [board(), panel(), foot()]) { n.innerHTML = ''; n.className = n.id; }
   nudge = ''; act = null; hints = 0; gate = null;
@@ -164,12 +204,12 @@ function footer(back, label, fn, ready) {
   f.append(el('span', 'sp'));
   if (!label) return;
   const main = btn('primary', face(label), fn); f.append(main);
-  if (ready) { gate = () => { main.disabled = !ready(); }; gate(); }
+  gate = () => { main.disabled = !voDone || (ready ? !ready() : false); }; gate();
 }
 /* where am I: one numbered dot per screen of this stop */
 function progress() {
   const list = screens(), i = cs().i;
-  panel().prepend(el('div', 'progress', `<p><b>${list[i].title}</b><small>Step ${i + 1} of ${list.length}</small></p><ol>${list.map((_, k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}"${k === i ? ' aria-current="step"' : ''}>${k + 1}</li>`).join('')}</ol>`));
+  panel().prepend(el('div', 'progress', `<p><b>${list[i].title}</b><small>Step ${i + 1} of ${list.length}</small></p><ol>${list.map((x, k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}${x.concept && cls === 'ASMT' ? ' charm' : ''}"${k === i ? ' aria-current="step"' : ''}>${x.concept && cls === 'ASMT' ? emblem(x.concept, '') : k + 1}</li>`).join('')}</ol>`));
 }
 /* What should the learner do now? Returns the words, what to light up, and where the hand travels from. */
 function nextStep() {
@@ -178,37 +218,40 @@ function nextStep() {
   const work = b('.work'), kind = work ? work.className.match(/k-(\w+)/)[1] : '';
   const tray = b('.work .tray'), blank = b('.work .stone.blank');
   const go = {say: `Now tap ${label}.`, at: [main]};
-  if (b('.ask')) return {say: 'Answer the parrot first. Tap one of these answers.', at: all('.ask .answer'), to: b('.ask .answer')};
   if (work && work.inert) return go;
   if (kind === 'pyramid') {
-    if (!b('.stack .cubes')) return {say: 'Drag one row into the box. It is the top of your pyramid.', at: [tray, b('.stack')], from: tray, to: b('.stack')};
-    return {say: `Drag more rows under it. When you are happy, tap ${label}.`, at: [tray, main], from: tray, to: b('.stack')};
+    if (!b('.stack .cubes')) return {say: 'Tap a small row. It becomes the top of your pyramid.', at: [tray, b('.stack')], from: tray, to: b('.stack')};
+    return {say: `Add rows with 2 more cubes each time. Stop before the bar is full, then tap ${label}.`, at: [tray, main], from: tray, to: b('.stack')};
   }
   if (work && main && !main.disabled) {
     if (wrong != null && JSON.stringify(act.get()) === wrong) return {say: `Change your answer, then tap ${label} again.`, at: [b('.work .pathrow') || work]};
     return {say: `Happy with your answer? Tap ${label}.`, at: [main]};
   }
+  if (b('.charms')) { const c = b('.charmcard:not(.seen)'); return c ? {say: 'Tap a charm you have not opened yet.', at: [c], to: c} : go; }
+  if (b('.teach')) { const t = b('.tapme'); if (t) return {say: t.getAttribute('aria-label') + '.', at: [t], to: t}; if (b('.target')) return {say: 'Listen first.', at: [b('.vobar')]}; return go; }
+  if (main && main.disabled && !voDone) return {say: 'Listen to the end first.', at: [b('.vobar')]};
   if (b('.work .split.wait')) {
-    const run = b('.work .labgo:not([hidden])');
-    if (run) return {say: `Tap ${run.textContent}.`, at: [run], to: run};
-    return {say: 'Tap one friend, then another, until everyone is tied.', at: [b('.ring')], to: b('.friend')};
+    const goal = b('.goals li:not(.on)'), control = b('.controls');
+    return {say: `Try this: ${goal.lastChild.textContent}. Use the controls under the picture.`, at: [goal, control], to: control};
   }
   if (kind === 'paint') {
     if (!b('.stampkey.on') && !b('.place.inked')) return {say: 'Tap one number stamp.', at: [b('.stamps')], to: b('.stampkey')};
     if (!b('.place.inked')) return {say: 'Now slide across the empty places to stamp them.', at: [b('.places')], to: b('.place:not(.fixed)')};
-    return {say: 'Keep stamping. Then drag how many times into the empty space.', at: [b('.places'), blank], from: b('.split .tray'), to: blank};
+    return {say: 'Keep stamping. The small number counts for you. Then tap the answer.', at: [b('.places'), blank], from: b('.split .tray'), to: blank};
   }
-  if (kind === 'stairs') return {say: 'Drag the next column onto the stairs. Then drag your stair number into the empty space.', at: [tray, b('.stairview'), blank], from: tray, to: b('.stairview')};
+  if (kind === 'stairs') return {say: 'Tap the column that is one block taller. When the bar is passed, tap that stair number.', at: [tray, b('.stairview'), blank], from: tray, to: b('.stairview')};
+  if (kind === 'lock' && b('.finder .light:not(.on)')) return {say: 'Tap + until you find your wall.', at: [b('.finder')], to: all('.finder .step')[1]};
   if (kind === 'lock') return {say: 'Look at the pictures. Then tap the arrows to set your number.', at: [b('.clue'), b('.lock')], to: b('.turn')};
+  if (kind === 'figure') return {say: 'Follow the glowing spot across. Then tap its next number.', at: [b('.follower'), tray], to: tray};
   if (kind === 'balloons') {
     if (!b('.balloon:not(:disabled)')) return {say: 'No balloon left to pop. Tap Blow up again.', at: [b('.work .tool')], to: b('.work .tool')};
-    return {say: 'Tap one balloon in a bunch you have not used.', at: [b('.sky')], to: b('.balloon:not(:disabled)')};
+    return {say: b('.takes') ? 'The number shows how many shapes go. Tap a balloon.' : 'Tap one balloon in a bunch you have not used.', at: [b('.sky')], to: b('.balloon:not(:disabled)')};
   }
   if (kind === 'fix') return {say: 'Find the wrong stone. Drag a new number onto it.', at: [tray, b('.pathrow')], from: tray, to: b('.pathrow')};
   if (kind === 'swap') return {say: 'Drag one stone onto a stone in the other row.', at: [b('.swaprows')], from: b('.pathrow'), to: all('.swaprows .pathrow')[1]};
   if (kind === 'sort') return {say: 'Drag a card into the basket where it belongs.', at: [tray, b('.bins')], from: tray, to: b('.bins')};
   if (kind === 'pick') return {say: 'Drag one card into the empty space.', at: [tray, b('.hole')], from: tray, to: b('.hole')};
-  if (work && blank) return {say: 'Drag a tile into the glowing space.', at: [tray, blank], from: tray, to: blank};
+  if (work && blank) return {say: 'Tap the tile that belongs in the space.', at: [tray, blank], from: tray, to: blank};
   if (b('.faces')) return main.disabled ? {say: 'Tap the face that shows how you feel.', at: [b('.faces')], to: b('.face')} : go;
   if (b('.locks')) return main.disabled ? {say: 'Tap an empty lock and answer it.', at: all('.lockcard:not(.done)'), to: b('.lockcard:not(.done)')} : {say: `All locks answered. Tap ${label}.`, at: [main]};
   return go;
@@ -229,12 +272,12 @@ function hint() {
   unmark(); clearNote(); panel().classList.add('showhow');
   const step = nextStep(), clue = ++hints > 1 && act && cls !== 'ASMT';
   const text = step.say + (clue && nudge ? ' Clue: ' + nudge : '');
-  box.textContent = text; speak('hint', text);
+  box.textContent = text;
   step.at.forEach(n => n && n.classList.add('next-step'));
   point(step.from, step.to);
   if (clue) act.reveal();
 }
-const note = text => { let p = $('.note', panel()); if (!p) { p = el('p', 'note'); p.setAttribute('aria-live', 'polite'); panel().append(p); } panel().classList.remove('showhow'); unmark(); p.textContent = text; speak('note', text); };
+const note = text => { let p = $('.note', panel()); if (!p) { p = el('p', 'note'); p.setAttribute('aria-live', 'polite'); panel().append(p); } panel().classList.remove('showhow'); unmark(); p.textContent = text; };
 const clearNote = () => { const p = $('.note', panel()); if (p) p.remove(); };
 
 function overlay(build) {
@@ -282,11 +325,11 @@ function render() {
   const c = C.CLASSES[cls], s = screens()[cs().i];
   frame(); header(c.name, `${c.sub} · ${s.title}`);
   VIEW[s.t](s);
-  progress();
+  progress(); sync();
 }
-const banner = (say, id, more) => {
-  const h = el('h2', 'bh', say); h.addEventListener('click', () => { touched = true; speakNow(); });
-  board().append(h); speak(`${cls}-${id}`, say, ...(more ? ['prompt', more] : []));
+const banner = say => {
+  const h = el('h2', 'bh', say);
+  board().append(h);
   return h;
 };
 const lockUp = host => { host.inert = true; host.classList.add('solved'); };
@@ -304,44 +347,100 @@ function mount(kind, spec, value, change) {
 }
 const shake = () => { const h = act.host; h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); };
 
-/* guiding questions, one at a time; the pieces unlock after the last one */
-function guideAsk(s, d, host) {
-  const box = el('div', 'ask'); board().insertBefore(box, host);
-  const paint = () => {
-    d.q = d.q || 0;
-    const item = s.ask[d.q];
-    host.classList.toggle('locked', !!item);
-    if (!item) { box.remove(); showDrag(host.className); sync(); return; }
-    box.innerHTML = `<img src="assets/img/tiko-think.webp" alt=""><p><b>${d.q + 1}/${s.ask.length}</b> ${item.q}</p>`;
-    item.options.forEach((o, i) => box.append(btn('answer', o, e => {
-      if (i !== item.a) { e.currentTarget.classList.add('no'); e.currentTarget.disabled = true; return; }
-      d.q++; save(); award(`${s.id}-q${d.q}`, 2, paint);
-    })));
-    const q = [`${cls}-${s.id}-q${d.q + 1}`, item.q];
-    speak(...(d.q ? q : [`${cls}-${s.id}`, s.say, ...q]));
-  };
-  paint();
-}
-
 const VIEW = {
   story(s) {
     board().append(el('div', 'story', `<img src="assets/img/tiko-wave.webp" alt="Tiko the parrot"><p>${s.say}</p>`));
-    speak(`${cls}-story`, s.say);
     footer(back(), 'Next', () => move(1));
+  },
+  /* one idea of the introduction: its picture plays by itself, over and over */
+  slide(s) {
+    const c = C.CONCEPTS[s.idea], scenes = window.LESSONS[s.idea].slice(0, 3);
+    banner(s.say);
+    const scene = el('div', 'teach'), last = screens().filter(x => x.t === 'slide').pop() === s;
+    board().append(scene, el('div', 'idea', `${emblem(s.idea, '')}<p>${c.learn}</p>`));
+    nudge = 'Watch the picture, then go on.';
+    let at = matchMedia('(prefers-reduced-motion: reduce)').matches ? 2 : 0;
+    const show = () => { scene.innerHTML = scenes[at].html; };
+    show();
+    if (!at) { const t = setInterval(() => { if (!scene.isConnected) return clearInterval(t); at = (at + 1) % 3; show(); }, 1900); }
+    footer(back(), 'Next', () => (last ? award('tour', 5, () => move(1)) : move(1)));
+  },
+  /* the lesson: the child touches the glowing thing in the picture, the picture changes, one sentence explains it */
+  teach(s) {
+    const d = cs().data[s.id] || (cs().data[s.id] = {at: 0});
+    const list = window.LESSONS[s.concept];
+    banner(s.say);
+    const scene = el('div', 'teach'), says = el('p', 'says'), doit = el('p', 'doit'), dots = el('div', 'ldots');
+    board().append(scene, says, doit, dots);
+    nudge = 'Touch the glowing part of the picture.';
+    footer(back(), 'Next', () => award(s.id, 5, () => move(1)), () => d.at >= list.length - 1);
+    const gateMain = gate;
+    let target = null, shown = false;
+    const advance = () => { if (!voDone || d.at >= list.length - 1) return; d.at++; save(); unmark(); hand.setAttribute('hidden', ''); paint(); };
+    /* once the sentence has been read, the thing to touch starts to glow and the hand shows it */
+    gate = () => {
+      gateMain();
+      if (!target || !voDone) return;
+      target.classList.add('tapme');
+      doit.hidden = false;
+      if (!shown) { shown = true; point(null, target); }
+    };
+    const paint = () => {
+      const step = list[d.at], after = list[d.at + 1];
+      scene.innerHTML = step.html;
+      says.textContent = step.say;
+      says.hidden = S.voice && (TTS || C.AUDIO_FILES.length > 0);
+      target = null; shown = false; doit.hidden = true;
+      if (after) {
+        target = after.tap ? $(after.tap, scene) : null;
+        if (!target) { target = el('span', 'ghost-next', '?'); ($('.lrow, .lstairs, .lpyr, .lstack', scene) || scene).append(target); }
+        target.classList.add('target');
+        target.setAttribute('role', 'button'); target.setAttribute('tabindex', '0'); target.setAttribute('aria-label', after.btn);
+        target.addEventListener('click', advance);
+        target.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); } });
+        doit.textContent = '\u261d ' + after.btn;
+      }
+      dots.innerHTML = list.map((_, i) => `<i class="${i <= d.at ? 'on' : ''}"></i>`).join('');
+      narrate(`${cls}-${s.id}-${d.at}`, `${cls}-${s.id}-${d.at + 1}`, step.say);
+      sync();
+    };
+    paint();
+  },
+  /* nine charms: tap each one to see its idea move. In the introduction it says what is coming, at the end what was learnt. */
+  tour(s) {
+    const d = cs().data[s.id] || (cs().data[s.id] = {seen: {}});
+    const keys = Object.keys(C.CONCEPTS);
+    nudge = 'Tap a charm you have not opened yet.';
+    banner(s.say);
+    const grid = el('div', 'charms'), show = el('div', 'showcase');
+    board().append(el('div', 'tour'));
+    $('.tour', board()).append(grid, show);
+    const open = key => {
+      const c = C.CONCEPTS[key], line = c[s.mode];
+      d.seen[key] = 1; save();
+      [...grid.children].forEach(b => { b.classList.toggle('seen', !!d.seen[b.dataset.k]); b.classList.toggle('on', b.dataset.k === key); });
+      show.innerHTML = `${emblem(key, 'big')}<h3>${c.name}</h3><div class="demo">${c.demo.map((t, i) => `<span style="animation-delay:${i * 260}ms">${t}</span>`).join('')}</div><p>${line}</p>`;
+      sync();
+    };
+    keys.forEach(key => {
+      const b = btn('charmcard', `${emblem(key, '')}<b>${C.CONCEPTS[key].name}</b>`, () => open(key));
+      b.dataset.k = key; b.classList.toggle('seen', !!d.seen[key]); grid.append(b);
+    });
+    show.innerHTML = '<p class="wait">Tap a charm</p>';
+    footer(back(), 'Next', () => award(s.id, 5, () => move(1)), () => keys.every(k => d.seen[k]));
   },
   act(s) {
     if (s.mode === 'you') return scored(s);
     if (s.mode === 'mission') return mission(s);
     const d = cs().data[s.id] || (cs().data[s.id] = {});
-    const b = s.qid ? C.BOOK[s.qid] : null;
-    const [kind, spec] = b ? fromEngine(b.engine, b.data) : [s.kind, s.spec];
-    const answer = () => (b ? E[b.engine].solve(b.data) : s.kind === 'sort' ? s.spec.cards.map(c => c.b) : s.spec.answer);
+    const [kind, spec] = [s.kind, s.spec];
+    const answer = () => (s.kind === 'sort' ? s.spec.cards.map(c => c.b) : s.spec.answer);
     nudge = s.nudge;
-    banner(s.say, s.id);
+    banner(s.say);
     mount(kind, spec, d.val, () => { d.val = act.get(); save(); });
     if (d.done) { act.set(answer()); lockUp(act.host); return footer(back(), 'Next', () => move(1)); }
-    if (s.ask) guideAsk(s, d, act.host); else showDrag(kind);
-    const ready = () => (!s.ask || (d.q || 0) >= s.ask.length) && act.get() != null;
+    showDrag(kind);
+    const ready = () => act.get() != null;
     footer(back(), 'Check', () => {
       if (!ready()) return;
       const a = act.get();
@@ -350,18 +449,10 @@ const VIEW = {
       if (d.fails >= 2 && !$('.showme', panel())) panel().append(btn('tool showme', 'Show me', () => { d.done = true; d.val = answer(); save(); render(); }));
     }, ready);
   },
-  make(s) {
-    const d = cs().data[s.id] || (cs().data[s.id] = {});
-    nudge = 'Try adding the same number each time.';
-    banner(s.say, s.id);
-    mount('make', {}, d.val, () => { d.val = act.get(); d.done = d.val != null; save(); });
-    showDrag('make');
-    footer(back(), 'Next', () => award(s.id, 5, () => move(1)), () => act.get() != null);
-  },
   self(s) {
     const d = cs().data[s.id] || (cs().data[s.id] = {});
     nudge = 'Think about how easy today felt.';
-    banner(s.say, s.id);
+    banner(s.say);
     const row = el('div', 'faces'); board().append(row);
     [['Not sure yet', 'think'], ['Getting there', 'point'], ['Very sure', 'cheer']].forEach(([label, img]) =>
       row.append(btn('face' + (d.v === label ? ' sel' : ''), `<img src="assets/img/tiko-${img}.webp" alt=""><b>${label}</b>`, () => { d.v = label; save(); render(); })));
@@ -369,10 +460,10 @@ const VIEW = {
   },
   submit(s) {
     nudge = 'Tap a lock to change its answer.';
-    banner(s.say, s.id);
+    banner(s.say);
     const list = screens().filter(x => x.mode === 'mission');
     const grid = el('div', 'locks'); board().append(grid);
-    list.forEach((m, i) => { const done = missionRec(m).response != null; grid.append(btn('lockcard' + (done ? ' done' : ''), `<b>${i + 1}</b><span>${done ? 'Answered' : 'Empty'}</span>`, () => { cs().i = screens().indexOf(m); save(); render(); })); });
+    list.forEach((m, i) => { const done = missionRec(m).response != null; grid.append(btn('lockcard' + (done ? ' done' : ''), `${emblem(m.concept, '')}<b>${i + 1}</b><span>${done ? 'Answered' : 'Empty'}</span>`, () => { cs().i = screens().indexOf(m); save(); render(); })); });
     footer(back(), 'Submit', () => {
       overlay((card, close) => {
         const r = el('div', 'row');
@@ -388,10 +479,10 @@ function scored(s) {
   const b = C.BOOK[s.qid], d = cs().data[s.id] || (cs().data[s.id] = {});
   const rec = cs().items[s.id] || (cs().items[s.id] = {qid: s.qid, engine: b.engine, type: b.type, bloom: b.bloom, variant: s.variant,
     data: s.variant ? E[b.engine].vary(rng(hash(`${S.seed}-${cls}-${s.id}`))) : b.data, tries: 0, done: false});
-  const eng = E[b.engine], [kind, spec] = fromEngine(b.engine, rec.data);
+  const eng = E[b.engine], [kind, plain0] = fromEngine(b.engine, rec.data), spec = {...plain0, help: true}; /* practice shows the working; the final challenge does not */
   nudge = s.nudge;
-  banner(s.say, s.id, ['runs', 'stairs', 'honey', 'ladder', 'bridge'].includes(b.engine) ? eng.prompt(rec.data) : null);
-  if (['runs', 'stairs', 'honey', 'ladder', 'bridge'].includes(b.engine)) board().append(el('p', 'sub', eng.prompt(rec.data)));
+  banner(s.say);
+  board().append(el('p', 'sub', eng.prompt(rec.data)));
   const stars = el('p', 'stars'); board().append(stars);
   const paintStars = () => {
     const n = rec.done && !rec.correct ? 0 : TRIES - rec.tries + (rec.done ? 1 : 0);
@@ -418,12 +509,13 @@ function scored(s) {
 
 /* ---------- assessment: answers can be changed until Submit ---------- */
 function missionRec(s) {
-  return cs().items[s.id] || (cs().items[s.id] = {qid: s.engine, engine: s.engine, type: C.META[s.engine][0], bloom: C.META[s.engine][1], variant: true,
-    data: E[s.engine].vary(rng(hash(`${S.seed}-ASMT-${s.id}`))), response: null});
+  const book = Object.values(C.BOOK).find(q => q.engine === s.engine);
+  return cs().items[s.id] || (cs().items[s.id] = {qid: s.engine, engine: s.engine, type: C.META[s.engine][0], bloom: C.META[s.engine][1], variant: false,
+    data: book.data, response: null});
 }
 function mission(s) {
   const rec = missionRec(s), [kind, spec] = fromEngine(s.engine, rec.data);
-  banner(s.say, s.id, E[s.engine].prompt(rec.data));
+  banner(s.say);
   board().append(el('p', 'sub', E[s.engine].prompt(rec.data)));
   mount(kind, spec, rec.response, () => { rec.response = act.get(); save(); });
   showDrag(kind);
@@ -443,6 +535,7 @@ function finish() {
   });
   const by = key => Object.values(items.reduce((m, it) => { const g = m[it[key]] || (m[it[key]] = {[key]: it[key], points: 0, max: 0}); g.points += it.points; g.max += it.max; return m; }, {}));
   const points = items.reduce((a, i) => a + i.points, 0), max = items.reduce((a, i) => a + i.max, 0);
+  if (!ia) screens().forEach(x => { if (x.concept) S.charms[x.concept] = 1; });
   st.done = true; st.submittedAt = new Date().toISOString();
   st.payload = {schema: 'ulipsu.ct-result.v1', ilmId: C.ilm, classId: cls, grade: C.grade, version: C.version, attempt_id: st.attemptId, startedAt: st.startedAt, submittedAt: st.submittedAt,
     durationSec: Math.round((Date.parse(st.submittedAt) - Date.parse(st.startedAt)) / 1000), completion: 'completed',
@@ -456,7 +549,6 @@ function summary() {
   frame(); const c = C.CLASSES[cls], p = cs().payload.score, items = cs().payload.activity_data.question_responses;
   header(c.name, c.sub + ' · Complete');
   board().append(el('div', 'story', `<img src="assets/img/tiko-cheer.webp" alt=""><p>${c.name} is complete.${p ? `<br><b>${items.filter(i => i.correct).length} of ${items.length}</b> solved on your own.` : '<br>The trail is open.'}</p>`));
-  speak(`${cls}-end`, `${c.name} is complete.`);
   if (!document.body.dataset.class) footer(null, 'Back to map', () => go(null));
 }
 let page = 0;
@@ -467,7 +559,8 @@ function report() {
   const map = document.body.dataset.class ? null : () => { page = 0; go(null); };
   if (!page) {
     const bars = (rows, key) => rows.map(r => `<p class="meter"><span>${r[key]}</span><i><b style="width:${100 * r.points / r.max}%"></b></i><em>${Math.round(r.points / 100)} of ${r.max / 100}</em></p>`).join('');
-    board().append(el('div', 'report', `<h2>${p.points_obtained / 10} out of 100 · ${bandOf(p.score_percent)}</h2>${bars(st.payload.activity_data.byCtSkill, 'ctSkill')}<p>Submitted. Your answers are locked.</p>`));
+    const won = list.map(x => emblem(x.concept, st.items[x.id] && st.items[x.id].correct ? '' : 'dim')).join('');
+    board().append(el('div', 'report', `<h2>${Math.round(p.score_percent)} out of 100 · ${bandOf(p.score_percent)}</h2><div class="wall">${won}</div>${bars(st.payload.activity_data.byCtSkill, 'ctSkill')}<p>Submitted. Your answers are locked.</p>`));
     footer(map, 'See answers', goPage(1));
     foot().insertBefore(btn('ghost', 'Parent report', parentPDF), foot().lastChild);
   } else {
@@ -483,7 +576,7 @@ const practiseNext = () => { const items = Object.values(S.classes.ASMT.items); 
 function parentPDF() {
   const st = S.classes.ASMT, p = st.payload.score, weak = practiseNext();
   const lines = [['Pattern Jungle: parent report', 20], [`Grade 6 · ${C.chapter}`, 13], [`Learner: ${LMS.learner.name || 'not named'}`, 13], [`Date: ${st.submittedAt.slice(0, 10)}`, 13], ['', 13],
-    [`Score: ${p.points_obtained / 10} out of 100 (${bandOf(p.score_percent)} band)`, 16], ['', 13], ['By thinking skill', 14],
+    [`Score: ${Math.round(p.score_percent)} out of 100 (${bandOf(p.score_percent)} band)`, 16], ['', 13], ['By thinking skill', 14],
     ...st.payload.activity_data.byCtSkill.map(r => [`  ${r.ctSkill}: ${r.points / 100} of ${r.max / 100}`, 12]), ['', 13], ['What to practise next', 14],
     ...(weak.length ? weak.map(t => [`  ${C.TYPES[t].name}: ${C.TYPES[t].can}`, 12]) : [['  All four skills are strong.', 12]]), ['', 13],
     ['At home: ask your child to find a pattern on a calendar, a bus timetable or floor tiles,', 12], ['and to say the rule in their own words.', 12], ['', 13], ['This activity is for educational purposes.', 10]];
@@ -539,21 +632,20 @@ function parrot(to, lock) {
 function home() {
   frame('map'); header(C.title, `${C.chapter}${REVIEW ? ' · Preview' : ''}`);
   const isDone = k => !!(S.classes[k] && S.classes[k].done);
-  const next = ORDER.find(k => !isDone(k)), found = ORDER.filter(isDone).length;
+  const next = ORDER.find(k => !isDone(k));
   board().classList.add('mapboard');
   board().innerHTML = `<img class="mapart" src="assets/img/ground.webp" alt="Jungle map with a trail through five places"><svg class="trail" viewBox="0 0 1840 820" preserveAspectRatio="none" aria-hidden="true">${LEGS.map((d, i) => `<path d="${d}" class="${isDone(ORDER[i]) ? 'walked' : ''}"/>`).join('')}</svg>`;
   ORDER.forEach((k, i) => {
     const c = C.CLASSES[k], [x, y] = SPOTS[k], done = isDone(k), locked = !done && k !== next;
     board().insertAdjacentHTML('beforeend', `<img class="mark" src="assets/img/${PICS[i]}.webp" alt="" style="left:${x}px;top:${y - 190}px">`);
-    const b = btn(`stop${done ? ' done' : ''}${k === next ? ' next' : ''}`, `<span class="num">${i + 1}</span><span class="code">${k}</span><b>${c.name}</b><em>${done ? (k === 'ASMT' ? 'See report' : 'Complete ✓') : S.classes[k] ? 'Continue' : 'Explore'}</em>`, () => { page = 0; go(k); });
+    const b = btn(`stop${done ? ' done' : ''}${k === next ? ' next' : ''}`, `<span class="num">${i + 1}</span><span class="code">${c.sub}</span><b>${c.name}</b><em>${done ? (k === 'ASMT' ? 'See report' : 'Complete ✓') : S.classes[k] ? 'Continue' : 'Explore'}</em>`, () => { page = 0; go(k); });
     if (locked) { b.disabled = true; b.classList.add('locked'); $('em', b).textContent = 'Locked'; }
     b.style.left = x + 'px'; b.style.top = y + 'px'; b.setAttribute('aria-label', `${c.name}, ${c.sub}${done ? ', complete' : locked ? ', locked' : ''}`);
     board().append(b);
   });
-  board().insertAdjacentHTML('beforeend', `<div class="gems"><b>Sun Stone pieces</b>${ORDER.map(k => `<i class="${isDone(k) ? 'on' : ''}"></i>`).join('')}<span>${found} of 5</span></div>`);
+  board().insertAdjacentHTML('beforeend', `<div class="gems"><b>Charms</b>${Object.keys(C.CONCEPTS).map(k => emblem(k, S.charms[k] ? '' : 'dim')).join('')}<span>${Object.keys(S.charms).length} of 9</span></div>`);
   const open = next ? ORDER.indexOf(next) : ORDER.length - 1;
   parrot(open, flying => { const b = board().querySelectorAll('.stop')[open]; if (!next || !b) return; b.disabled = flying; b.classList.toggle('locked', flying); b.classList.toggle('next', !flying); $('em', b).textContent = flying ? 'Locked' : S.classes[next] ? 'Continue' : 'Explore'; });
-  speak('home', 'The Sun Stone is lost in the jungle. Follow the trail.');
   if (REVIEW) foot().append(btn('ghost', 'Reset preview', () => { localStorage.removeItem(KEY); S = fresh(); home(); }));
 }
 

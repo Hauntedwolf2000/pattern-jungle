@@ -110,7 +110,7 @@ E.symbols = {
   solve: d => E.symbols.term(d, d.ask),
   vary(r) { const [a, b] = r.shuf(['@', '#', '*', '&']); return {start: r.int(2, 9), step: r.int(2, 4), a, b, ask: r.pick([3, 4, 5]), len: 7}; },
   list: d => range(0, d.len - 1).map(i => i === d.ask ? '?' : E.symbols.term(d, i)),
-  prompt: d => 'Forge the <b>?</b> term',
+  prompt: d => 'Two kinds of card take turns',
   show: a => a,
   mistake(d, a) {
     const right = E.symbols.solve(d);
@@ -135,7 +135,7 @@ E.bridge = {
     const i = r.int(3, 6); seq[i] += r.pick([-2, 2, -1, 1]);
     return {seq};
   },
-  prompt: () => 'Fix the <b>one</b> wrong plank',
+  prompt: () => 'Look at the jumps. Put a new number on the <b>one</b> wrong plank',
   show: (a, d) => `${d.seq[a[0]]} is wrong; it should be ${a[1]}`,
   mistake: (d, a) => { const r = E.bridge.solve(d); return a[0] !== r[0] ? 'That plank may be fine.' : 'Right plank. Check both gaps.'; },
   steps: () => ['Write the gaps', 'Feel the rhythm', 'Fix the break']
@@ -162,7 +162,7 @@ E.swap = {
     const ok = l => diffs(l).every(x => x > 0);
     return p !== q && !P.includes(p) && ok(P) && ok(Q) && E.swap.solve(d) ? d : E.swap.vary(r);
   },
-  prompt: () => 'Swap <b>one</b> pair to fix both sets',
+  prompt: () => 'Tap a stone in one row, then a stone in the other',
   show: a => `swap ${a[0]} (P) with ${a[1]} (Q)`,
   mistake: () => 'A gap is still uneven.',
   steps: () => ['Read the gaps', 'Find odd ones', 'Swap and check']
@@ -174,7 +174,7 @@ E.tile = {
   vary(r) { const a = r.int(2, 9), k = r.int(1, 3), s = r.int(1, 3); return {base: [a, a + k, a + k, a + 2 * k], step: [s, s, s, s], ask: 4}; },
   term: (d, n) => d.base.map((v, i) => v + d.step[i] * n),
   grid: c => `<span class="tg">${c.map((v, i) => `<i class="${i === 1 || i === 2 ? 'shade' : ''}">${v}</i>`).join('')}</span>`,
-  prompt: () => 'Build the <b>?</b> tile',
+  prompt: () => 'Follow <b>one spot</b> at a time',
   show: a => `top ${a[0]}, ${a[1]}; bottom ${a[2]}, ${a[3]}`,
   mistake: (d, a) => { const r = E.tile.solve(d), n = a.filter((v, i) => v !== r[i]).length; return `${n} of 4 boxes are off.`; },
   steps: () => ['Follow one corner', 'Find its step', 'Do all four']
@@ -186,7 +186,7 @@ E.totem = {
   solve: d => E.totem.term(d, d.ask),
   vary(r) { const s = r.int(2, 5); return {top: s, step: s, bot: r.int(2, 8), gap: r.int(1, 3), ask: 5}; },
   draw: (t, cls = '') => `<span class="totem ${cls}"><i class="c">${t[0]}</i><i class="s">${t[1]}</i><i class="c">${t[2]}</i></span>`,
-  prompt: () => 'Build the <b>?</b> totem',
+  prompt: () => 'Top circle, bottom circle, then the <b>square</b>',
   show: a => `circle ${a[0]}, square ${a[1]}, circle ${a[2]}`,
   mistake: (d, a) => { const r = E.totem.solve(d); if (a[2] !== r[2]) return 'Check the bottom circle.'; if (a[0] !== r[0]) return 'Check the top circle.'; return 'Check the square.'; },
   steps: () => ['Top circles', 'Bottom gaps', 'Link the square']
@@ -195,9 +195,9 @@ E.totem = {
 /* E-stairs: Q4 */
 E.stairs = {
   solve(d) { let n = 0, blocks = 0; while (blocks <= d.more) { n++; blocks += n; } return n; },
-  vary: r => ({more: r.pick([30, 40, 50, 60]) + r.int(0, 3), shown: 4}),
-  prompt: d => `First term with <b>more than ${d.more}</b> blocks?`,
-  show: a => `term ${a}`,
+  vary: r => ({more: r.pick([25, 30, 40]) + r.int(0, 3), shown: 4}),
+  prompt: d => `Add stairs until you have <b>more than ${d.more}</b> blocks`,
+  show: a => `stair ${a}`,
   mistake: (d, a) => a < E.stairs.solve(d) ? `Term ${a} is too small.` : 'An earlier term already passes.',
   steps: d => ['Count blocks', 'See what is added', 'Keep adding']
 };
@@ -206,7 +206,7 @@ E.stairs = {
 E.honey = {
   solve(d) { let n = 1; while (n * n < d.hex) n++; let dia = 0; for (let i = 1; i < n; i++) for (let j = 1; j < n; j++) dia++; return dia; },
   vary: r => ({hex: r.pick([64, 81, 100, 169, 196, 225]), shown: 5}),
-  prompt: d => `<b>${d.hex}</b> hexagons. How many <b>diamonds</b>?`,
+  prompt: d => `Your wall has <b>${d.hex}</b> hexagons`,
   show: a => `${a} diamonds`,
   mistake: (d, a) => a === d.hex ? 'Those are hexagons.' : a === Math.round(Math.sqrt(d.hex)) ** 2 - 1 ? 'Count diamonds term by term.' : 'Compare diamonds with the side.',
   steps: () => ['Count small walls', 'Find the side', 'Link to side']
@@ -216,7 +216,7 @@ E.honey = {
 E.ladder = {
   solve(d) { let c = 0; for (let col = 0; col <= d.term; col++) c += d.rows; return c; },
   vary: r => ({rows: r.pick([2, 3]), term: r.int(31, 89)}),
-  prompt: d => `Circles in <b>term ${d.term}</b>?`,
+  prompt: d => `How many in <b>picture ${d.term}</b>?`,
   show: a => `${a} circles`,
   mistake: (d, a) => a === d.rows * d.term ? 'You missed a column.' : 'Check what each term adds.',
   steps: () => ['Count 3 terms', 'Find the add', 'Columns × rows']
@@ -230,7 +230,7 @@ E.pyramid = {
     return best;
   },
   vary: r => ({max: r.int(37, 95)}),
-  prompt: d => `Tallest pyramid · <b>${d.max}</b> cubes max · <b>2 fewer</b> each level up`,
+  prompt: d => `Each row down has <b>2 more</b> cubes. Use <b>${d.max}</b> at most`,
   show: a => a < 0 ? 'a pyramid over the cube limit' : `${a} levels`,
   mistake: (d, a) => a < 0 ? 'Too many cubes.' : 'It can be taller.',
   steps: () => ['Smallest top', 'Add 2 each level', 'Stay under limit']
@@ -258,7 +258,7 @@ E.gallery = {
     return best;
   },
   vary(r) { const all = Object.keys(SHAPE); return {boxes: range(1, 3).map(() => r.shuf(all).slice(0, 4))}; },
-  prompt: () => 'One shot per box. Remove the <b>most</b>',
+  prompt: () => 'One pop in each bunch. Remove the <b>most</b> shapes',
   show: a => `${a} shapes removed`,
   mistake: () => 'More can vanish. Order matters.',
   steps: () => ['Who has 2 neighbours', 'Find shared shapes', 'Choose the order']

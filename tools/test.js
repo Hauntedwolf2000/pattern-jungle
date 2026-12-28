@@ -1,5 +1,5 @@
 /* node tools/test.js : solver answers for the book questions + 1,000-seed variant test (CT-502, CT-704, CT-803) */
-require('../assets/js/content.js'); require('../assets/js/engines.js');
+require('../assets/js/content.js'); require('../assets/js/engines.js'); require('../assets/js/lessons.js');
 const {CONTENT: C, ENGINES: E, KIT: K} = globalThis;
 const KEY = {Q01: 3, Q02: [5, 27], Q03: '#17#', Q04: 6, Q05: [5, 6, 6, 7], Q06: [18, 37, 19], Q07: 121, Q08: [22, 21], Q09: 184, Q10: 5, Q11: 7};
 let bad = 0;
@@ -25,8 +25,13 @@ for (const [cid, c] of Object.entries(C.CLASSES)) for (const s of c.screens) {
   if (x && s.kind === 'path') fail = fail || x.answer.length !== x.seq.filter(v => v === null).length || !x.answer.every(v => x.tray.includes(v));
   if (x && s.kind === 'fix') fail = fail || !x.tray.includes(x.answer[1]) || x.seq[x.answer[0]] === x.answer[1];
   if (x && s.kind === 'sort') fail = fail || !x.cards.every(k => k.b < x.baskets.length);
-  if (x && ['frog', 'garden', 'ropes', 'snow'].includes(s.kind)) fail = fail || !x.tray.includes(x.answer);
+  if (x && ['frog', 'honeylab', 'circles', 'repeats', 'turns', 'spots', 'stairlab', 'rowlab', 'poplab'].includes(s.kind)) fail = fail || !x.tray.includes(x.answer);
   if (x && s.kind === 'pick') fail = fail || !(x.answer < x.cards.length);
   if (fail) { bad++; console.log('screen FAIL', cid, s.id); }
 }
+/* every concept problem has its lesson before it */
+for (const [cid, c] of Object.entries(C.CLASSES)) c.screens.forEach((s, i) => {
+  if (s.t !== 'act' || !['learn', 'you'].includes(s.mode) || !s.concept) return;
+  if (!c.screens.slice(0, i).some(x => x.t === 'teach' && x.concept === s.concept) || !globalThis.LESSONS[s.concept]) { bad++; console.log('lesson FAIL', cid, s.id); }
+});
 process.exit(bad ? 1 : 0);
