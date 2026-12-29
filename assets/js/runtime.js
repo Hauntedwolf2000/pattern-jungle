@@ -65,19 +65,18 @@ const speak = (...pairs) => { lines = []; for (let i = 0; i < pairs.length; i +=
 /* A screen is read aloud once while a bar fills; its main button stays locked until the bar is full.
    With sound off, or no device voice, the bar still runs for the reading time. */
 const PACE = 1;
-let voDone = true, voTimer = 0;
-function stopNarration() { clearInterval(voTimer); voDone = true; }
+let voDone = true, voTimer = 0, voBar = null; /* the bar sits in the header, before the XP */
+function stopNarration() { clearInterval(voTimer); voDone = true; if (voBar) voBar.remove(); voBar = null; }
 function narrate(key, ...pairs) {
   stopNarration();
   speak(...pairs);
   if (S.heard[key]) return;
   voDone = false;
-  const old = $('.vobar', board()); if (old) old.remove();
   const words = lines.map(l => l.text).join(' ').split(/\s+/).length;
   const need = (words * 380 + 500 * lines.length) * PACE, started = Date.now();
-  const bar = el('div', 'vobar', '<span>Listen</span><i><b></b></i>');
+  const bar = voBar = el('div', 'vobar', '<i><b></b></i>');
   bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'voice over');
-  board().append(bar);
+  $('#top .xp').before(bar);
   voTimer = setInterval(() => {
     const t = Date.now() - started;
     const on = touched && S.voice, clip = on && player, length = clip && isFinite(player.duration) ? player.duration * 1000 : 0;
@@ -89,7 +88,7 @@ function narrate(key, ...pairs) {
     /* hold near the end while the voice is still talking, but never for ever */
     const done = t >= need * 2 + 3000 || (t >= need && !talking) || (length && player.ended) || (t > 1500 && on && TTS && !talking && t >= need * .6);
     $('b', bar).style.width = (done ? 100 : Math.min(95, 100 * t / need)) + '%';
-    if (done) { clearInterval(voTimer); voDone = true; S.heard[key] = 1; save(); bar.classList.add('full'); $('span', bar).textContent = 'Your turn'; sync(); }
+    if (done) { clearInterval(voTimer); voDone = true; S.heard[key] = 1; save(); bar.classList.add('full'); sync(); }
   }, 100);
 }
 const firstTouch = () => { if (!touched) { touched = true; setTimeout(speakNow, 0); } };
@@ -174,6 +173,7 @@ function header(title, sub) {
   const h = $('#top'); h.innerHTML = '';
   const bar = el('div', 'bar');
   bar.append(el('div', 'nm', `${title}<small>${sub}</small>`), el('span', 'sp'), el('span', 'xp', `${emblem(conceptNow())}<b>${S.xp}</b> XP`));
+  if (voBar) $('.xp', bar).before(voBar);
   if (cls && !cs().done) bar.append(icon('help', 'Hint', hint));
   bar.append(icon(S.voice ? 'voice' : 'mute', S.voice ? 'Sound on' : 'Sound off', () => { S.voice = !S.voice; save(); S.voice ? speakNow() : hush(); const p = $('.labsays', board()); if (p) p.hidden = heardVoice(); music(); header(title, sub); }));
   bar.append(icon('restart', 'Restart course', restart));
@@ -209,7 +209,7 @@ function footer(back, label, fn, ready) {
 /* where am I: one numbered dot per screen of this stop */
 function progress() {
   const list = screens(), i = cs().i;
-  panel().prepend(el('div', 'progress', `<p><b>${list[i].title}</b><small>Step ${i + 1} of ${list.length}</small></p><ol>${list.map((x, k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}${x.concept && cls === 'ASMT' ? ' charm' : ''}"${k === i ? ' aria-current="step"' : ''}>${x.concept && cls === 'ASMT' ? emblem(x.concept, '') : k + 1}</li>`).join('')}</ol>`));
+  panel().prepend(el('div', 'progress', `<ol aria-label="Step ${i + 1} of ${list.length}">${list.map((x, k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}${x.concept && cls === 'ASMT' ? ' charm' : ''}"${k === i ? ' aria-current="step"' : ''}>${x.concept && cls === 'ASMT' ? emblem(x.concept, '') : k + 1}</li>`).join('')}</ol>`));
 }
 /* What should the learner do now? Returns the words, what to light up, and where the hand travels from. */
 function nextStep() {
@@ -228,7 +228,7 @@ function nextStep() {
     return {say: `Happy with your answer? Tap ${label}.`, at: [main]};
   }
   if (b('.charms')) { const c = b('.charmcard:not(.seen)'); return c ? {say: 'Tap a charm you have not opened yet.', at: [c], to: c} : go; }
-  if (main && main.disabled && !voDone) return {say: 'Listen to the end first.', at: [b('.vobar')]};
+  if (main && main.disabled && !voDone) return {say: 'Listen to the end first.', at: [$('#top .vobar')]};
   if (act && act.lab && act.lab.target) { const t = act.lab.target(); return {say: b('.todo').textContent + '.', at: [b('.todo'), t], to: t}; }
   if (kind === 'paint') {
     if (!b('.stampkey.on') && !b('.place.inked')) return {say: 'Tap one number stamp.', at: [b('.stamps')], to: b('.stampkey')};

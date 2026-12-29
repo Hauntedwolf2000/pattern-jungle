@@ -208,7 +208,7 @@ button:active:not(:disabled){transform:translateY(3px)}
 .panel{background:#fff;border:2px solid var(--line);border-radius:28px;box-shadow:0 4px 14px rgba(65,0,153,.08)}
 .note,.how{font-size:30px}.note{color:#a3361f}.how{color:var(--brand)}
 .progress{height:auto;border:0;background:none;display:flex;align-items:center;gap:26px}
-.progress p{width:240px;line-height:1.15}.progress b{display:block;font-size:30px;color:var(--brand)}.progress small{font-size:22px;color:var(--soft)}
+
 .progress ol{flex:1;display:flex;justify-content:space-between;align-items:center;margin:0;padding:0;list-style:none;position:relative}
 .progress ol::before{content:'';position:absolute;left:20px;right:20px;top:50%;height:6px;margin-top:-3px;background:var(--line)}
 .progress li{position:relative;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#fff;border:4px solid var(--line);font-size:22px;font-weight:800;color:var(--soft)}
@@ -286,8 +286,8 @@ button:active:not(:disabled){transform:translateY(3px)}
 .ladderview svg{max-width:1120px;height:auto}
 
 /* voice-over bar */
-.vobar{position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font-size:18px;font-weight:800;color:var(--brand)}
-.vobar i{width:240px;height:10px;border-radius:10px;background:#e7e0f7;overflow:hidden}
+.vobar{display:flex;align-items:center;margin-right:10px}
+.vobar i{display:block;width:240px;height:14px;border-radius:10px;background:#e7e0f7;overflow:hidden}
 .vobar b{display:block;height:100%;width:0;background:var(--gold);transition:width .1s linear}
 .vobar.full b{background:#2f9e6b}
 /* charm tour */
@@ -407,8 +407,8 @@ polygon.tapme{stroke:var(--gold);stroke-width:8}
 /* introduction slides */
 .idea{display:flex;align-items:center;gap:30px;padding:14px 44px 14px 20px;border-radius:40px;background:#fff4d9}
 .idea img{width:120px;height:120px}.idea p{font-size:38px;font-weight:700;line-height:1.3;max-width:1300px}
-/* step title: always one line inside its box */
-.progress p b,.progress p small{white-space:nowrap}
+
+
 .balloon{position:relative}
 .stop .num{left:-40px;top:44px}
 .setname,.light{white-space:nowrap}
